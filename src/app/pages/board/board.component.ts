@@ -19,6 +19,9 @@ import { GameService } from '../../services/game.service';
 import { GameEngineService } from '../../services/game-engine.service';
 import { AuthService } from '../../services/auth.service';
 import { GameStateService } from '../../services/game-state.service';
+import { generateCode } from 'peerodactyl';
+import { EmoteRelay } from '../../net/emote-relay';
+import { p2pTransport } from '../../net/p2p-transport';
 import { AnimationQueueService, VANISH_DURATION_MS } from '../../services/animation-queue.service';
 import { PinnedSpellsService } from '../../services/pinned-spells.service';
 import { CardComponent } from '../../components/card/card.component';
@@ -807,7 +810,34 @@ export class BoardComponent implements OnInit {
     this.animationQueue.handleEnteringFor(this.myRole()),
   );
 
+  /** Canale P2P della partita (oggi solo emote), con ripiego su Firestore. */
+  private readonly emoteRelay = new EmoteRelay(p2pTransport, {
+    show: (emote) => {
+      const doc = this.gameDoc();
+      if (doc) this.animationQueue.showEmote(doc, emote);
+    },
+    fallback: (emote) => this.game.sendEmote(this.gameId(), emote),
+  });
+  private p2pCodeRequested = false;
+
   constructor() {
+    this.destroyRef.onDestroy(() => this.emoteRelay.disconnect());
+
+    // Apre il canale P2P appena ci sono due giocatori veri: l'host genera il codice, entrambi lo
+    // leggono dal GameDoc.
+    effect(() => {
+      const doc = this.gameDoc();
+      const role = this.myRole();
+      if (!doc || !role || !doc.guestId || doc.guestId === 'debug-guest') return;
+      if (doc.status !== 'setup' && doc.status !== 'playing') return;
+      if (doc.p2pCode) {
+        this.emoteRelay.connect(doc.p2pCode, role);
+      } else if (role === 'host' && !this.p2pCodeRequested) {
+        this.p2pCodeRequested = true;
+        void this.game.setP2pCode(doc.id, generateCode(12));
+      }
+    });
+
     // effect (non afterNextRender): l'elemento potrebbe non esistere ancora al primissimo render
     // (vedi il commento su playerHandTrackRef sopra) — l'effect si ri-attiva da solo non appena
     // viewChild() smette di essere undefined (query a segnali, reattiva agli @if/@else). onCleanup
@@ -1643,7 +1673,7 @@ export class BoardComponent implements OnInit {
   }
 
   /** Lancio emote (Qualità della vita): apre la scelta tra le 6 equipaggiate (una per categoria, v.
-   * UserProfile.equippedEmotes) e, alla selezione, invia GameService.sendEmote — no-op durante il
+   * UserProfile.equippedEmotes) e, alla selezione, invia EmoteRelay.send — no-op durante il
    * cooldown anti-spam (emoteCooldownActive) o se equippedEmotes non è mai stato impostato (ricade
    * su DEFAULT_EQUIPPED_EMOTES, sempre presente). */
   protected async openEmotePicker(): Promise<void> {
@@ -1673,7 +1703,7 @@ export class BoardComponent implements OnInit {
     this.emoteCooldownActive.set(true);
     const timer = setTimeout(() => this.emoteCooldownActive.set(false), EMOTE_COOLDOWN_MS);
     this.destroyRef.onDestroy(() => clearTimeout(timer));
-    await this.game.sendEmote(this.gameId(), role, emoteId);
+    await this.emoteRelay.send({ by: role, emoteId, sentAt: Date.now() });
   }
 
   /** Silenzia/desilenzia l'avversario (Qualità della vita, permanente e cross-partita — v.

@@ -89,6 +89,8 @@ export class AnimationQueueService {
    * già vecchio visto per la prima volta). */
   private previousEmoteSentAt: number | null | undefined = undefined;
   private emoteCounter = 0;
+  /** Emote già mostrate, per autore e `sentAt`: la stessa può arrivare via P2P e via Firestore. */
+  private readonly shownEmotes = new Set<string>();
   private readonly emoteEventByRole = signal<Record<PlayerId, EmoteBubbleEvent | null>>(
     roleRecord(null),
   );
@@ -186,6 +188,15 @@ export class AnimationQueueService {
     const alreadySeen = !!emote && emote.sentAt === this.previousEmoteSentAt;
     this.previousEmoteSentAt = emote?.sentAt ?? null;
     if (!emote || alreadySeen || isFirstCall) return;
+
+    this.showEmote(doc, emote);
+  }
+
+  /** Fumetto di un'emote da qualunque canale (P2P o Firestore). */
+  showEmote(doc: GameDoc, emote: NonNullable<GameDoc['lastEmote']>): void {
+    const key = `${emote.by}:${emote.sentAt}`;
+    if (this.shownEmotes.has(key)) return;
+    this.shownEmotes.add(key);
 
     const senderUid = emote.by === 'host' ? doc.hostId : doc.guestId;
     if (senderUid && (this.auth.profile()?.mutedEmotesFrom ?? []).includes(senderUid)) return;

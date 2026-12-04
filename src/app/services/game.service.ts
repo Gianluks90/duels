@@ -77,6 +77,10 @@ export interface GameDoc {
    * regge a chi legge il documento direttamente invece che dalla UI — compromesso accettato
    * consapevolmente, la verifica server-side richiederebbe Cloud Functions. */
   password: string | null;
+  /** Codice segreto della stanza P2P (peerodactyl), scritto dall'host solo dopo il join: finché la
+   * partita è 'waiting' il documento è leggibile da chiunque, e il gameId è visibile in lobby.
+   * Assente nei documenti creati prima dell'introduzione del canale P2P. */
+  p2pCode?: string;
   /** Visibilità in lobby pubblica (Qualità della vita) — preferenza rispettata lato client
    * (listOpenGames() legge comunque tutte le 'waiting', home.component.ts nasconde quelle 'friends'
    * a chi non è amico dell'host), non un vero controllo server-side: le regole Firestore non possono
@@ -181,15 +185,18 @@ export class GameService {
     });
   }
 
-  /** Lancia un'emote (Qualità della vita) — un plain updateDoc come setReady sopra, non
-   * GameEngineService.mutate: non tocca mai `state`, quindi non serve la transazione read-modify-
-   * write che quello usa per proteggere il vero motore di gioco da scritture concorrenti. Nessuna
-   * nuova regola Firestore necessaria: games/{gameId} già permette a host/guest di scrivere qualunque
-   * campo una volta nella partita (v. firestore.rules). L'anti-spam (cooldown) è responsabilità del
-   * chiamante (board.component.ts), non di questo servizio. */
-  async sendEmote(gameId: string, role: PlayerId, emoteId: string): Promise<void> {
+  async setP2pCode(gameId: string, p2pCode: string): Promise<void> {
+    await updateDoc(doc(this.db, 'games', gameId), { p2pCode });
+  }
+
+  /** Lancia un'emote via Firestore: ripiego quando il canale P2P non c'è o non conferma (v.
+   * EmoteRelay). `sentAt` arriva dal chiamante, così un doppio recapito resta riconoscibile. Un plain
+   * updateDoc come setReady sopra, non GameEngineService.mutate: non tocca mai `state`. Nessuna
+   * regola Firestore dedicata: games/{gameId} già permette a host/guest di scrivere qualunque campo.
+   * L'anti-spam (cooldown) è responsabilità del chiamante (board.component.ts). */
+  async sendEmote(gameId: string, emote: NonNullable<GameDoc['lastEmote']>): Promise<void> {
     const ref = doc(this.db, 'games', gameId);
-    await updateDoc(ref, { lastEmote: { by: role, emoteId, sentAt: Date.now() } });
+    await updateDoc(ref, { lastEmote: emote });
   }
 
   async createDebugGame(profile: UserProfile): Promise<string> {
