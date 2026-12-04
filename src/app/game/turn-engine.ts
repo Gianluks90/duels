@@ -1,6 +1,6 @@
 import type { Card, CardTier } from '../models/card.model';
-import type { BaseElement, Element } from '../models/element.model';
-import { SUPERIOR_FORMULA } from '../models/element.model';
+import type { AdvancedElement, BaseElement, Element } from '../models/element.model';
+import { ADVANCED_RECIPES, SUPERIOR_FORMULA } from '../models/element.model';
 import type { GameState } from '../models/game.model';
 import type { DamageLogSource, GameLogEntryData } from '../models/game-log.model';
 import type { PendingSpell, PlayerId, PlayerState } from '../models/player.model';
@@ -256,7 +256,7 @@ function rollHandleBonus(card: Card, handleSocket: BaseElement | null): Card {
  * rimescolamento (caso limite).
  */
 export function startCollect(state: GameState, role: PlayerId): GameState {
-  if (role !== state.currentTurn) return state;
+  if (role !== state.currentTurn || state.phase !== 'raccolta') return state;
   const player = state.players[role];
   if (player.hasCollectedThisTurn || player.pendingCollect) return state;
 
@@ -451,6 +451,8 @@ export function castSpell(
     .map((id) => payablePool.find((c) => c.id === id))
     .filter((c): c is Card => !!c);
   if (paidCards.length !== paidCardIds.length) return state;
+  // La stessa carta indicata due volte conterebbe doppio e finirebbe duplicata negli scarti.
+  if (new Set(paidCardIds).size !== paidCardIds.length) return state;
   if (paidCards.some((c) => c.tier === 'spell' || c.tier === 'freeze')) return state;
   if (computePlayerMana(paidCards) < spell.manaCost) return state;
 
@@ -637,7 +639,12 @@ export function combineElements(
   b: BaseElement,
   chosenIds?: Partial<Record<BaseElement, string>>,
 ): GameState {
-  if (role !== state.currentTurn) return state;
+  if (role !== state.currentTurn || state.phase !== 'azione') return state;
+
+  const target = state.fonteElementale[fonteSlotIndex];
+  if (target?.tier !== 'advanced') return state;
+  const recipe = ADVANCED_RECIPES[target.element as AdvancedElement];
+  if (!(recipe[0] === a && recipe[1] === b) && !(recipe[0] === b && recipe[1] === a)) return state;
 
   const player = state.players[role];
   const {
@@ -687,7 +694,8 @@ export function combineSuperior(
   fonteSlotIndex: number,
   chosenIds?: Partial<Record<BaseElement, string>>,
 ): GameState {
-  if (role !== state.currentTurn) return state;
+  if (role !== state.currentTurn || state.phase !== 'azione') return state;
+  if (state.fonteElementale[fonteSlotIndex]?.tier !== 'superior') return state;
 
   const player = state.players[role];
   let hand = player.hand;
@@ -745,7 +753,8 @@ export function combineResidue(
   b: BaseElement,
   chosenIds?: Partial<Record<BaseElement, string>>,
 ): GameState {
-  if (role !== state.currentTurn) return state;
+  if (role !== state.currentTurn || state.phase !== 'azione') return state;
+  if (ELEMENT_OPPOSITES[a] !== b) return state;
 
   const player = state.players[role];
   const {
