@@ -1,0 +1,16 @@
+// display: contents: il <button> resta l'elemento che partecipa al layout del genitore (flex/grid),
+// come quando era scritto direttamente nel template della board.
+:host {
+  display: contents;
+}
+
+// Pile sempre cliccabili (dialog "pila degli scarti"): a differenza del mazzo comune in Raccolta non
+// c'è una fase in cui diventano disponibili, quindi niente opacità ridotta né glow pulsante.
+.pile-button {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 1;
+}

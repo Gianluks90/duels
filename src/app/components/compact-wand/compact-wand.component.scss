@@ -1,0 +1,160 @@
+// L'host non genera box: striscia e finestra restano elementi flex diretti del cluster mano+bacchetta.
+:host {
+  display: contents;
+}
+
+// ── Finestra con le carte incastonate/trattenute (mobile) ───────────────────────
+// Stessa idea del desktop (header true: la parte visibile mostra icona+nome) ma su una striscia molto
+// più bassa dei pannelli desktop: la finestra è ritagliata (overflow: hidden) invece di essere
+// coperta da un pannello. Stesso gap/proporzioni della striscia: ogni carta sporge esattamente sopra/
+// sotto la SUA etichetta.
+.compact-wand__peek {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  height: 40px;
+  overflow: hidden;
+}
+
+.compact-wand__peek-slot {
+  position: relative;
+  flex: 1;
+  height: 100%;
+}
+
+.compact-wand__peek-card {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+// Giocatore: header in alto, carta ancorata al bordo superiore (verso il centro, che sta sopra).
+:host(.compact-wand--player) .compact-wand__peek-card {
+  top: 0;
+}
+
+// Avversario: header in basso, carta ancorata al bordo inferiore (qui la finestra viene DOPO la striscia).
+:host(.compact-wand--opponent) .compact-wand__peek-card {
+  bottom: 0;
+}
+
+// Carta appena uscita dalla punta: dissolvenza invece di un salto secco. Durata = VANISH_DURATION_MS
+// (animation-queue.service.ts) in origine 1000 ms; qui 600 ms come prima di questa estrazione.
+.compact-wand__peek-card--vanishing {
+  pointer-events: none;
+  animation: compact-wand-peek-vanish 600ms ease-in forwards;
+}
+
+@keyframes compact-wand-peek-vanish {
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+  }
+}
+
+// ── Striscia delle etichette ────────────────────────────────────────────────────
+// Contenitore di solo layout: ogni sezione (.compact-wand__slot) è la sua etichetta, con un piccolo
+// gap a separarle.
+.compact-wand__strip {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--sp-1);
+}
+
+:host(.compact-wand--tablet) .compact-wand__strip {
+  flex: 4;
+  flex-direction: column;
+}
+
+// Ogni sezione è una vera etichetta, arrotondata solo sul lato verso il centro: sempre in alto per il
+// giocatore, sempre in basso per l'avversario.
+.compact-wand__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  flex: 1;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+:host(.compact-wand--player) .compact-wand__slot {
+  border-radius: 10px 10px 0 0;
+}
+
+:host(.compact-wand--opponent) .compact-wand__slot {
+  border-radius: 0 0 10px 10px;
+}
+
+:host(.compact-wand--tablet) .compact-wand__slot {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.compact-wand__label {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+// ── Sezione divisa in riga etichetta/carta (tablet) ─────────────────────────────
+// 20% etichetta (libera in alto a sinistra) + 80% carta col suo header, nel proprio spazio dedicato.
+:host(.compact-wand--tablet) .compact-wand__slot--overlay {
+  align-items: stretch;
+  width: 100%;
+  overflow: hidden;
+}
+
+.compact-wand__slot--overlay .compact-wand__label {
+  flex: 0 0 20%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-top: var(--sp-1);
+}
+
+// La carta resta alla sua proporzione naturale (2:3): è il contenitore (overflow: hidden sulla
+// sezione) a tagliare l'eventuale eccedenza verticale. L'ancoraggio è verso il lato con l'header, così
+// il taglio avviene dal lato opposto e l'header resta intero e leggibile.
+.compact-wand__overlay-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+:host(.compact-wand--player) .compact-wand__overlay-wrap {
+  align-items: flex-start;
+}
+
+:host(.compact-wand--opponent) .compact-wand__overlay-wrap {
+  align-items: flex-end;
+}
+
+.compact-wand__overlay-card {
+  flex-shrink: 0;
+  // Altezza fissa: CardComponent imposta l'altezza inline (size * 1.5), !important è l'unico modo di
+  // scavalcarla; object-fit: cover su .card__art ritaglia l'arte invece di stirarla.
+  height: 80px !important;
+}
+
+.compact-wand__overlay-card--vanishing {
+  position: absolute;
+  pointer-events: none;
+  animation: compact-wand-overlay-vanish 600ms ease-in forwards;
+}
+
+@keyframes compact-wand-overlay-vanish {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}

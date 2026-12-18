@@ -7,8 +7,6 @@ import {
   effect,
   DestroyRef,
   OnInit,
-  viewChild,
-  ElementRef,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,7 +23,11 @@ import { p2pTransport } from '../../net/p2p-transport';
 import { AnimationQueueService, VANISH_DURATION_MS } from '../../services/animation-queue.service';
 import { PinnedSpellsService } from '../../services/pinned-spells.service';
 import { CardComponent } from '../../components/card/card.component';
+import { TrackWidthDirective } from '../../directives/track-width.directive';
 import { DeckComponent } from '../../components/deck/deck.component';
+import { CompactWandComponent } from '../../components/compact-wand/compact-wand.component';
+import { WandPanelsComponent } from '../../components/wand-panels/wand-panels.component';
+import { PileButtonComponent } from '../../components/pile-button/pile-button.component';
 import {
   PlayerHudComponent,
   type PinnedSpellInfo,
@@ -81,8 +83,8 @@ import {
 } from '../../models/element.model';
 import type { Wand } from '../../models/wand.model';
 import { ELEMENT_OPPOSITES } from '../../models/wand.model';
-import type { Card, SpecialMana } from '../../models/card.model';
-import { specialManaIconPath, REVEALED_ICON } from '../../models/card.model';
+import type { Card } from '../../models/card.model';
+import { CardTooltipComponent, hasCardTooltip } from '../../components/card-tooltip/card-tooltip.component';
 import type { PlayerId, PlayerState } from '../../models/player.model';
 import { computePlayerMana } from '../../models/player.model';
 import { combineNeedsChoice, countMatchingCards, hasElements } from '../../game/turn-engine';
@@ -149,7 +151,12 @@ type HoverRecipe =
   providers: [GameStateService, AnimationQueueService],
   imports: [
     CardComponent,
+    TrackWidthDirective,
+    WandPanelsComponent,
+    CompactWandComponent,
+    CardTooltipComponent,
     DeckComponent,
+    PileButtonComponent,
     PlayerHudComponent,
     PhaseTrackerComponent,
     IconButtonComponent,
@@ -179,9 +186,7 @@ export class BoardComponent implements OnInit {
 
   protected readonly ELEMENT_OPPOSITES = ELEMENT_OPPOSITES;
   protected readonly ELEMENT_MANA = ELEMENT_MANA;
-  protected readonly specialManaIconPath = specialManaIconPath;
-  /** CSS mask-image richiede il valore completo `url(...)`, stessa ragione di CardComponent.revealedIconUrl. */
-  protected readonly revealedIconUrl = `url(${REVEALED_ICON})`;
+  protected readonly hasCardTooltip = hasCardTooltip;
 
   protected readonly wandCardWidth = WAND_CARD_WIDTH;
   private readonly wandPeekCardHeight = Math.round(WAND_CARD_WIDTH * 1.5);
@@ -190,13 +195,6 @@ export class BoardComponent implements OnInit {
   /** Total width of the wand panels — used to keep the hand box clear of them horizontally. */
   protected readonly wandRowWidth = 3 * WAND_CARD_WIDTH + 2 * ROW_GAP;
 
-  /** Gap tra le 3 etichette punta/asta/manico nella striscia bacchetta compatta — deve combaciare
-   * col gap reale in board-compact.component.scss, usato qui solo per calcolare compactWandSlotWidth. */
-  private readonly COMPACT_WAND_GAP = 4;
-  /** Larghezza di fallback prima che compactPlayerWandTrackWidth/compactOpponentWandTrackWidth
-   * abbiano una misura reale (primo render) — arbitraria ma ragionevole, sparisce non appena
-   * l'effect di osservazione gira la prima volta. */
-  private readonly COMPACT_WAND_FALLBACK_WIDTH = 100;
   /** fonteCardWidth (76px, sotto) è tarato sulla larghezza della board desktop — nella zona centrale
    * compatta, molto più stretta, la stessa riga di carte (Residuo/mazzo/griglia/scarti, o mazzo
    * comune+scarti in Raccolta) rischia di non starci e restare ancorata a sinistra invece di
@@ -275,38 +273,6 @@ export class BoardComponent implements OnInit {
   protected readonly volumeOnIcon = '/icons/volume_up_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
   /** Mostrata quando l'avversario È GIÀ silenziato (click = desilenzia). */
   protected readonly volumeOffIcon = '/icons/volume_off_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-
-  /** Osservati con un effect dedicato (vedi costruttore), non afterNextRender: board.component.html
-   * avvolge tutto il layout (desktop e compatto) in un @if (state()), quindi questi elementi non
-   * esistono ancora nel DOM finché il primo snapshot Firestore non arriva (o durante il permission-
-   * denied di un non-partecipante) — afterNextRender, legato al primissimo render, li mancherebbe
-   * per sempre restando a signal(0) (bug reale osservato: arco di mano rimasto largo/non compresso
-   * dopo il caricamento). */
-  private readonly playerHandTrackRef = viewChild<ElementRef<HTMLElement>>('playerHandTrack');
-  private readonly opponentHandTrackRef = viewChild<ElementRef<HTMLElement>>('opponentHandTrack');
-  protected readonly playerHandTrackWidth = signal(0);
-  protected readonly opponentHandTrackWidth = signal(0);
-
-  /** Stessa idea di playerHandTrackRef/opponentHandTrackRef sopra, ma per la mano sovrapposta del
-   * layout compatto (board-compact.component.scss) — elemento diverso, quindi tracciato a parte. */
-  private readonly compactPlayerHandTrackRef =
-    viewChild<ElementRef<HTMLElement>>('compactPlayerHandTrack');
-  private readonly compactOpponentHandTrackRef = viewChild<ElementRef<HTMLElement>>(
-    'compactOpponentHandTrack',
-  );
-  protected readonly compactPlayerHandTrackWidth = signal(0);
-  protected readonly compactOpponentHandTrackWidth = signal(0);
-
-  /** Stessa idea di compactPlayerHandTrackRef/compactOpponentHandTrackRef sopra, ma per la striscia
-   * bacchetta compatta — serve la sua larghezza reale per far corrispondere la carta infilata alla
-   * larghezza della sezione a cui appartiene (compactWandSlotWidth sotto), invece di una stima fissa. */
-  private readonly compactPlayerWandTrackRef =
-    viewChild<ElementRef<HTMLElement>>('compactPlayerWandTrack');
-  private readonly compactOpponentWandTrackRef = viewChild<ElementRef<HTMLElement>>(
-    'compactOpponentWandTrack',
-  );
-  protected readonly compactPlayerWandTrackWidth = signal(0);
-  protected readonly compactOpponentWandTrackWidth = signal(0);
 
   protected readonly gameId = signal<string>('');
   /** true mentre il pulsante lanciatore deve restare disabilitato (Qualità della vita, anti-spam) —
@@ -480,24 +446,13 @@ export class BoardComponent implements OnInit {
   protected readonly advancedDiscardCount = computed(
     () => this.state()?.advancedDiscards.length ?? 0,
   );
-  // Elementi avanzati/potenti non ricevono mai il bonus manico (solo le basi pescate dal mazzo comune, 1.4.3) — nessun topManaBonus qui.
-  protected readonly advancedDiscardTop = computed(
-    () => this.topOf(this.state()?.advancedDiscards)?.element ?? null,
+  protected readonly advancedDiscardTopCard = computed(() =>
+    this.topOf(this.state()?.advancedDiscards),
   );
 
   protected readonly commonDeckCount = computed(() => this.state()?.commonDeck.length ?? 0);
   protected readonly commonDiscardCount = computed(() => this.state()?.commonDiscards.length ?? 0);
-  private readonly commonDiscardTopCard = computed(() => this.topOf(this.state()?.commonDiscards));
-  protected readonly commonDiscardTop = computed(
-    () => this.commonDiscardTopCard()?.element ?? null,
-  );
-  protected readonly commonDiscardTopManaBonus = computed(
-    () => this.commonDiscardTopCard()?.manaBonus ?? 0,
-  );
-  /** Mana speciale (3.2): come commonDiscardTopManaBonus, senza questo una carta speciale perde il badge non appena finisce in cima a una pila (stesso bug già visto col bonus manico). */
-  protected readonly commonDiscardTopSpecialMana = computed(
-    () => this.commonDiscardTopCard()?.specialMana ?? null,
-  );
+  protected readonly commonDiscardTopCard = computed(() => this.topOf(this.state()?.commonDiscards));
 
   /** Dorso da mostrare sulle carte coperte del proprio lato (mazzo/mano) — PlayerState.cardBack,
    * popolato in game da GameDoc.hostCardBack/guestCardBack via deck-builder.ts (v. quel file per il
@@ -505,23 +460,7 @@ export class BoardComponent implements OnInit {
   protected readonly playerCardBack = computed(() => this.me()?.cardBack ?? 'dark');
   protected readonly playerDeckCount = computed(() => this.me()?.deck.length ?? 0);
   protected readonly playerDiscardCount = computed(() => this.me()?.discards.length ?? 0);
-  private readonly playerDiscardTopCard = computed(() => this.topOf(this.me()?.discards));
-  protected readonly playerDiscardTop = computed(
-    () => this.playerDiscardTopCard()?.element ?? null,
-  );
-  protected readonly playerDiscardTopManaBonus = computed(
-    () => this.playerDiscardTopCard()?.manaBonus ?? 0,
-  );
-  protected readonly playerDiscardTopSpecialMana = computed(
-    () => this.playerDiscardTopCard()?.specialMana ?? null,
-  );
-  /** Congelamento (2.3.1): solo gli scarti personali possono averne in cima (applyFreeze in turn-engine.ts scrive solo lì, mai in commonDiscards/advancedDiscards) — senza questo il mazzo mostrerebbe l'arte 'ice' come un normale elemento avanzato, perdendo il tier 'freeze'. */
-  protected readonly playerDiscardTopFreeze = computed(
-    () => this.playerDiscardTopCard()?.tier === 'freeze',
-  );
-  protected readonly playerDiscardTopRevealed = computed(
-    () => this.playerDiscardTopCard()?.revealedToOpponent ?? false,
-  );
+  protected readonly playerDiscardTopCard = computed(() => this.topOf(this.me()?.discards));
 
   /** Vedi playerCardBack sopra — stesso schema, lato avversario. */
   protected readonly opponentCardBack = computed(() => this.opponentState()?.cardBack ?? 'dark');
@@ -534,23 +473,8 @@ export class BoardComponent implements OnInit {
   protected readonly opponentDiscardCount = computed(
     () => this.opponentState()?.discards.length ?? 0,
   );
-  private readonly opponentDiscardTopCard = computed(() =>
+  protected readonly opponentDiscardTopCard = computed(() =>
     this.topOf(this.opponentState()?.discards),
-  );
-  protected readonly opponentDiscardTop = computed(
-    () => this.opponentDiscardTopCard()?.element ?? null,
-  );
-  protected readonly opponentDiscardTopManaBonus = computed(
-    () => this.opponentDiscardTopCard()?.manaBonus ?? 0,
-  );
-  protected readonly opponentDiscardTopSpecialMana = computed(
-    () => this.opponentDiscardTopCard()?.specialMana ?? null,
-  );
-  protected readonly opponentDiscardTopFreeze = computed(
-    () => this.opponentDiscardTopCard()?.tier === 'freeze',
-  );
-  protected readonly opponentDiscardTopRevealed = computed(
-    () => this.opponentDiscardTopCard()?.revealedToOpponent ?? false,
   );
 
   /** Le 2 carte pescate dal mazzo comune in attesa di scelta — solo locale, nessuna scrittura su Firestore finché non si sceglie quale tenere (regolamento 4.3). */
@@ -698,6 +622,10 @@ export class BoardComponent implements OnInit {
   protected readonly opponentWand = computed<Wand | null>(() => this.opponentState()?.wand ?? null);
 
   protected readonly playerTip = computed(() => this.playerWand()?.tipSlot ?? null);
+  protected readonly playerTipHighlight = computed(() => {
+    const tip = this.playerTip();
+    return tip ? this.handCardHighlight(tip) : null;
+  });
   protected readonly playerBody = computed(() => this.playerWand()?.bodySocket ?? null);
   protected readonly playerHandle = computed(() => this.playerWand()?.handleSocket ?? null);
 
@@ -776,12 +704,12 @@ export class BoardComponent implements OnInit {
     fine: 900,
   };
 
-  // I segnali "overlay" sotto (vanishingCardIds/Ghosts, tip/body/handle entering/vanishing,
+  // I segnali "overlay" sotto (vanishingCardIds/Ghosts, tipVanishing,
   // revealedBonusIds) sono tutti di proprietà di AnimationQueueService, che li deriva confrontando
   // ogni nuovo state() col precedente (vedi deriveGameEvents) — qui solo alias di sola lettura, così
-  // il template e il resto della classe restano invariati. tipEntering/tipVanishing/bodyEntering/handleEntering sono filtrati sul
-  // proprio ruolo (myRole()): il servizio li tiene per entrambi i giocatori, ma solo il proprio
-  // pannello bacchetta li anima, mai quello dell'avversario (vedi board.component.html).
+  // il template e il resto della classe restano invariati. tipVanishing è filtrato sul proprio ruolo
+  // (myRole()): il servizio lo tiene per entrambi i giocatori, ma solo il proprio pannello bacchetta
+  // lo anima, mai quello dell'avversario (vedi board.component.html).
   /** Pesca di carte (Fine turno, Raccolta) — id in finestra d'ingresso → ritardo ms per lo
    * scaglionamento (board__hand-card--drawing), sia per la propria mano sia per quella
    * dell'avversario (dorsi inclusi): a differenza degli overlay bacchetta sopra, qui non c'è
@@ -797,17 +725,8 @@ export class BoardComponent implements OnInit {
 
   protected readonly vanishingCardIds = this.animationQueue.vanishingCardIds;
   protected readonly vanishingGhosts = this.animationQueue.vanishingGhosts;
-  protected readonly tipEntering = computed(() =>
-    this.animationQueue.tipEnteringFor(this.myRole()),
-  );
   protected readonly tipVanishing = computed(() =>
     this.animationQueue.tipVanishingFor(this.myRole()),
-  );
-  protected readonly bodyEntering = computed(() =>
-    this.animationQueue.bodyEnteringFor(this.myRole()),
-  );
-  protected readonly handleEntering = computed(() =>
-    this.animationQueue.handleEnteringFor(this.myRole()),
   );
 
   /** Canale P2P della partita (oggi solo emote), con ripiego su Firestore. */
@@ -836,74 +755,6 @@ export class BoardComponent implements OnInit {
         this.p2pCodeRequested = true;
         void this.game.setP2pCode(doc.id, generateCode(12));
       }
-    });
-
-    // effect (non afterNextRender): l'elemento potrebbe non esistere ancora al primissimo render
-    // (vedi il commento su playerHandTrackRef sopra) — l'effect si ri-attiva da solo non appena
-    // viewChild() smette di essere undefined (query a segnali, reattiva agli @if/@else). onCleanup
-    // scollega l'observer precedente a ogni ri-esecuzione, evitando di accumularne più d'uno sullo
-    // stesso elemento.
-    effect((onCleanup) => {
-      const el = this.playerHandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.playerHandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.playerHandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
-    });
-    effect((onCleanup) => {
-      const el = this.opponentHandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.opponentHandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.opponentHandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
-    });
-
-    // Come sopra, ma per la mano sovrapposta del layout compatto (@else in board.component.html).
-    effect((onCleanup) => {
-      const el = this.compactPlayerHandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.compactPlayerHandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.compactPlayerHandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
-    });
-    effect((onCleanup) => {
-      const el = this.compactOpponentHandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.compactOpponentHandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.compactOpponentHandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
-    });
-    effect((onCleanup) => {
-      const el = this.compactPlayerWandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.compactPlayerWandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.compactPlayerWandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
-    });
-    effect((onCleanup) => {
-      const el = this.compactOpponentWandTrackRef()?.nativeElement;
-      if (!el) return;
-      this.compactOpponentWandTrackWidth.set(el.clientWidth);
-      const observer = new ResizeObserver(([entry]) =>
-        this.compactOpponentWandTrackWidth.set(entry.contentRect.width),
-      );
-      observer.observe(el);
-      onCleanup(() => observer.disconnect());
     });
 
     // Aiuto di test finché non c'è un vero secondo giocatore: nella partita di debug
@@ -1073,30 +924,6 @@ export class BoardComponent implements OnInit {
     return Math.max(fitSpacing, minSpacing);
   }
 
-  /** Larghezza della carta infilata dietro punta/asta/manico nel layout compatto — deve corrispondere
-   * a quella reale della sua sezione (un terzo della striscia, al netto dei 2 gap tra le 3 etichette),
-   * non una stima fissa. trackWidth 0 (primo render, prima che l'effect di osservazione giri) ricade
-   * su COMPACT_WAND_FALLBACK_WIDTH invece di un risultato negativo/assurdo. */
-  protected compactWandSlotWidth(trackWidth: number): number {
-    if (trackWidth <= 0) return this.COMPACT_WAND_FALLBACK_WIDTH;
-    return Math.max(1, Math.floor((trackWidth - 2 * this.COMPACT_WAND_GAP) / 3));
-  }
-
-  /** Larghezza della carta incastonata/trattenuta col suo header (icona+nome, [header]="true" — la
-   * label della sezione, "Punta"/"Asta"/"Manico", resta a parte, libera in alto a sinistra nel 20%
-   * riservato a lei, vedi il template) su una sezione, layout tablet. Lì la striscia è una colonna
-   * di 3 sezioni: trackWidth è la larghezza dell'INTERA colonna (non va divisa per 3 come in
-   * compactWandSlotWidth sopra, pensata per la striscia orizzontale mobile). Piena larghezza
-   * disponibile (80% della colonna, il restante 20% è della label) — l'header (icona+nome) ha
-   * bisogno di spazio per restare leggibile, non va ridotto per stare nell'altezza. L'altezza
-   * massima del CONTENITORE (non della carta, che resta a piena larghezza/proporzione) è imposta a
-   * livello CSS con overflow: hidden su .board-compact__wand-slot--overlay — l'eventuale eccedenza
-   * verticale viene ritagliata, non l'intera carta rimpicciolita. */
-  protected compactWandOverlayCardWidth(trackWidth: number): number {
-    if (trackWidth <= 0) return this.COMPACT_WAND_FALLBACK_WIDTH;
-    return Math.max(1, Math.floor(trackWidth * 0.8));
-  }
-
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('gameId') ?? '';
     this.gameId.set(id);
@@ -1127,10 +954,6 @@ export class BoardComponent implements OnInit {
     );
 
     this.destroyRef.onDestroy(() => unsub());
-  }
-
-  protected elementColorVar(el: BaseElement): string {
-    return `var(--el-${el})`;
   }
 
   /** Solo la formula ("Fuoco + Aria" per un avanzato, la formula fissa per un potente) — il nome e il valore in mana si mostrano a parte nel tooltip ricco della Fonte Arcana (board.component.html, ng-template #recipeTip). Stringa vuota per base/residium (mai il caso qui: fonteCards() contiene solo avanzati/potenti). */
@@ -1269,7 +1092,7 @@ export class BoardComponent implements OnInit {
       });
   }
 
-  /** Regolamento 1.4.1/4.4: trattiene una carta base dalla mano nella punta della bacchetta — l'animazione di uscita dalla mano riusa lo stesso meccanismo/aspetto del Residuo in scadenza (AnimationQueueService.addVanishingGhost, kind 'toTip'), quella d'ingresso nel pannello punta è pilotata da AnimationQueueService in risposta al wandTipFilled event (tipEntering). */
+  /** Regolamento 1.4.1/4.4: trattiene una carta base dalla mano nella punta della bacchetta — l'animazione di uscita dalla mano riusa lo stesso meccanismo/aspetto del Residuo in scadenza (AnimationQueueService.addVanishingGhost, kind 'toTip'), quella d'ingresso nel pannello punta è animata dai componenti bacchetta alla creazione della carta. */
   protected holdAtTip(card: Card, index: number): void {
     const role = this.myRole();
     if (!role) return;
@@ -1280,7 +1103,7 @@ export class BoardComponent implements OnInit {
     void this.gameEngine.holdAtTip(this.gameId(), role, card.id);
   }
 
-  /** Regolamento 1.4.2/1.4.3/4.4: apre la dialog di scelta asta/manico per una carta base dalla mano — applica la scelta solo se il giocatore conferma (annullare chiude senza risultato, vedi SocketDialogComponent). Il cast a BaseElement è sicuro: questa azione compare solo per card.tier === 'base' (handCardMenuItems). L'animazione di uscita dalla mano riusa lo stesso meccanismo/aspetto della punta (AnimationQueueService.addVanishingGhost, kind 'toSocket'), quella d'ingresso nel pannello asta/manico è pilotata da AnimationQueueService in risposta al wandSocketFilled event (bodyEntering/handleEntering). */
+  /** Regolamento 1.4.2/1.4.3/4.4: apre la dialog di scelta asta/manico per una carta base dalla mano — applica la scelta solo se il giocatore conferma (annullare chiude senza risultato, vedi SocketDialogComponent). Il cast a BaseElement è sicuro: questa azione compare solo per card.tier === 'base' (handCardMenuItems). L'animazione di uscita dalla mano riusa lo stesso meccanismo/aspetto della punta (AnimationQueueService.addVanishingGhost, kind 'toSocket'), quella d'ingresso nel pannello asta/manico è animata dai componenti bacchetta alla creazione della carta. */
   protected openSocketDialog(card: Card, index: number): void {
     const role = this.myRole();
     if (!role) return;
@@ -1305,133 +1128,6 @@ export class BoardComponent implements OnInit {
 
         void this.gameEngine.socketElement(this.gameId(), role, card.id, target);
       });
-  }
-
-  /** Nome tradotto dell'incantesimo rappresentato da questa carta — stringa vuota se non è (più) una carta incantesimo valida. */
-  protected spellName(card: Card): string {
-    if (!card.spellId) return '';
-    return this.i18n.t(`spells.${card.spellId}.name`);
-  }
-
-  /** Copre tutti gli SpellEffectType risolti oggi in applySpellEffect (vedi resolveSpells in turn-engine.ts) — non necessariamente tutti quelli che questo switch sa comunque tradurre in testo. Riusa le stesse chiavi i18n del grimorio per restare coerente col testo mostrato lì. */
-  protected spellEffectSummary(card: Card): string {
-    const spell = SPELL_CATALOG.find((s) => s.id === card.spellId);
-    if (!spell) return '';
-    return spell.effects
-      .map((e) => {
-        const amount = e.amount ?? 1;
-        switch (e.type) {
-          case 'damage':
-            return spell.element
-              ? this.i18n.t('grimoire.effects.damageElement', {
-                  amount,
-                  element: this.i18n.elementLabel(spell.element),
-                })
-              : this.i18n.t('grimoire.effects.damage', { amount });
-          case 'damage_ignore_shields':
-            return this.i18n.t('grimoire.effects.damageIgnoreShields', { amount });
-          case 'damage_self':
-            return spell.element
-              ? this.i18n.t('grimoire.effects.damageSelfElement', {
-                  amount,
-                  element: this.i18n.elementLabel(spell.element),
-                })
-              : this.i18n.t('grimoire.effects.damageSelf', { amount });
-          case 'damage_halve_opponent':
-            return this.i18n.t('grimoire.effects.damageHalveOpponent');
-          case 'damage_from_fonte':
-            return this.i18n.t('grimoire.effects.damageFromFonte');
-          case 'heal':
-            return this.i18n.t('grimoire.effects.heal', { amount });
-          case 'shield_add':
-            return this.i18n.t('grimoire.effects.shieldAdd', { amount });
-          case 'shield_remove_opponent':
-            return e.amount !== undefined
-              ? this.i18n.t('grimoire.effects.shieldRemoveOpponent', { amount: e.amount })
-              : this.i18n.t('grimoire.effects.shieldRemoveOpponentAll');
-          case 'poison_add':
-            return this.i18n.t('grimoire.effects.poisonAdd', { amount });
-          case 'ice_add':
-            return this.i18n.t('grimoire.effects.iceAdd', { amount });
-          case 'poison_clear_self':
-            return this.i18n.t('grimoire.effects.poisonClearSelf');
-          case 'ice_clear_self':
-            return this.i18n.t('grimoire.effects.iceClearSelf');
-          case 'opponent_discard_random':
-            return this.i18n.t('grimoire.effects.opponentDiscardRandom', { amount });
-          case 'opponent_discard_hand':
-            return this.i18n.t('grimoire.effects.opponentDiscardHand');
-          case 'reveal_opponent_hand':
-            if (e.cardTierFilter === 'spell') {
-              return e.amount !== undefined
-                ? this.i18n.t('grimoire.effects.revealOpponentHandRandomSpell', {
-                    amount: e.amount,
-                  })
-                : this.i18n.t('grimoire.effects.revealOpponentHandSpell');
-            }
-            return e.amount !== undefined
-              ? this.i18n.t('grimoire.effects.revealOpponentHandRandom', { amount: e.amount })
-              : this.i18n.t('grimoire.effects.revealOpponentHand');
-          case 'fonte_reset':
-            return this.i18n.t('grimoire.effects.fonteReset');
-          case 'boost_card_mana':
-            return this.i18n.t('grimoire.effects.boostCardMana', { amount });
-          case 'consume_discards':
-            return e.consumableCardTiers?.includes('spell')
-              ? this.i18n.t('grimoire.effects.consumeDiscardsExtended', { amount })
-              : this.i18n.t('grimoire.effects.consumeDiscards', { amount });
-          default:
-            return e.type;
-        }
-      })
-      .join(' ');
-  }
-
-  /** null se il dizionario non ha una voce flavorText per questo incantesimo (t() ricade sulla chiave grezza). */
-  protected spellFlavor(card: Card): string | null {
-    if (!card.spellId) return null;
-    const key = `spells.${card.spellId}.flavorText`;
-    const text = this.i18n.t(key);
-    return text === key ? null : text;
-  }
-
-  /** Spiegazione testuale dell'effetto del mana speciale (3.2) — tooltip su una carta che lo porta, dato che il solo badge/aria-label non lo spiega a chi non conosce già la regola. */
-  protected specialManaEffectText(type: SpecialMana): string {
-    return this.i18n.t(`card.specialManaEffect.${type}`);
-  }
-
-  /** Quali dei tooltip ricchi (spell/freeze/mana accumulato/mana speciale/Occhio) si applicano a questa carta — al massimo 2 nella pratica (un tier è sempre uno solo, specialMana esiste solo su tier 'base'; revealedToOpponent (5.x) è l'unico che può combinarsi con qualunque altro). Usata sia per decidere se mostrare #cardTip sia per capire se serve il layout "multiplo" (vedi isMultiCardTooltip). */
-  protected cardTooltipFlags(card: Card): boolean[] {
-    return [
-      card.tier === 'spell',
-      card.tier === 'freeze',
-      card.tier === 'mana',
-      !!card.specialMana,
-      !!card.revealedToOpponent,
-    ];
-  }
-
-  protected hasCardTooltip(card: Card): boolean {
-    return this.cardTooltipFlags(card).some(Boolean);
-  }
-
-  protected isMultiCardTooltip(card: Card): boolean {
-    return this.cardTooltipFlags(card).filter(Boolean).length > 1;
-  }
-
-  /** "Resistenza ai danni da Fuoco, vulnerabilità ai danni da Acqua" — or the empty-socket fallback. */
-  protected bodyEffectText(el: BaseElement | null): string {
-    if (!el) return this.i18n.t('board.wand.bodyEffectEmpty');
-    return this.i18n.t('board.wand.bodyEffect', {
-      element: this.i18n.elementLabel(el),
-      opposite: this.i18n.elementLabel(ELEMENT_OPPOSITES[el]),
-    });
-  }
-
-  /** "Hai il 20% di possibilità di duplicare Fuoco quando pescato" — or the empty-socket fallback. */
-  protected handleEffectText(el: BaseElement | null): string {
-    if (!el) return this.i18n.t('board.wand.handleEffectEmpty');
-    return this.i18n.t('board.wand.handleEffect', { element: this.i18n.elementLabel(el) });
   }
 
   /** Un Residuo Arcano in mano vale come un elemento base mancante (2.5) — controllato qui invece che sui soli elementi, dato che serve la carta intera per distinguerlo da una base vera. Include anche l'eventuale carta trattenuta nella punta della bacchetta (1.4.1): conta come se fosse ancora in mano. */

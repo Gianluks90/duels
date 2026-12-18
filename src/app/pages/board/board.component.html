@@ -50,131 +50,27 @@
            gli scarti adiacenti alla bacchetta (destra); qui l'HUD è a destra e la bacchetta a sinistra,
            quindi l'ordine si inverte per mantenere le stesse adiacenze relative. -->
           <div class="board__hand-box-side">
-            <button
-              type="button"
-              class="board__deck-trigger board__deck-trigger--pile"
-              (click)="openOpponentPileDialog()"
-            >
-              <app-deck
-                [size]="handCardWidth"
-                [count]="opponentDiscardCount()"
-                [cardBack]="opponentCardBack()"
-                [mirrored]="true"
-                [faceUp]="true"
-                [topElement]="opponentDiscardTop()"
-                [topManaBonus]="opponentDiscardTopManaBonus()"
-                [topSpecialMana]="opponentDiscardTopSpecialMana()"
-                [topFreeze]="opponentDiscardTopFreeze()"
-                [topRevealedToOpponent]="opponentDiscardTopRevealed()"
-                [messy]="true"
-                [showLabel]="false"
-                [showCount]="false"
-                [label]="'board.fonte.scarti' | translate"
-                [emptyPlaceholder]="'boxed-text'"
-                [appTooltip]="'board.deckDiscarded' | translate: { count: opponentDiscardCount() }"
-                tooltipPosition="bottom"
-              />
-            </button>
+            <app-pile-button
+              kind="discard"
+              [size]="handCardWidth"
+              [count]="opponentDiscardCount()"
+              [top]="opponentDiscardTopCard()"
+              [cardBack]="opponentCardBack()"
+              [mirrored]="true"
+              tooltipPosition="bottom"
+              (activate)="openOpponentPileDialog()"
+            />
           </div>
 
           <div
             class="board__hand-track"
-            #opponentHandTrack
+            appTrackWidth #opponentHandTrack="appTrackWidth"
             [attr.aria-label]="'board.handAriaOpponent' | translate: { count: opponentHandCount() }"
           >
             @for (card of opponentHand(); track card.id; let i = $index) {
               @if (card.revealedToOpponent) {
-                <!-- Occhio (5.x, Card.revealedToOpponent) — questa carta specifica è stata rivelata
-                 permanentemente: mostra la carta vera al posto del dorso generico, stessa posizione
-                 nel ventaglio di prima (handCardStyle non distingue dorso/carta vera, solo indice).
-                 Stessi 5 tooltip ricchi della propria mano (vedi playerHand più sotto) — qui
-                 revealedToOpponent è SEMPRE true (il ramo @else sotto copre il resto), quindi
-                 #cardTip include sempre #revealedTip, più uno tra spell/freeze/mana-token/
-                 specialMana se la carta è anche una di quelle. -->
-                <ng-template #spellTip>
-                  <div class="rich-tooltip__spell-header">
-                    {{ 'card.spell.category' | translate }}
-                  </div>
-                  <strong>{{ spellName(card) }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect" [innerHTML]="spellEffectSummary(card)"></p>
-                  @if (spellFlavor(card); as flavor) {
-                    <p class="rich-tooltip__flavor">
-                      <em>{{ flavor }}</em>
-                    </p>
-                  }
-                </ng-template>
-                <ng-template #specialManaTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ i18n.specialManaLabel(card.specialMana!) }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon"
-                      [class.rich-tooltip__special-icon--prismatic]="
-                        card.specialMana === 'prismatic'
-                      "
-                      [class.rich-tooltip__special-icon--vital]="card.specialMana === 'vital'"
-                      [class.rich-tooltip__special-icon--chaotic]="card.specialMana === 'chaotic'"
-                      [style.--special-mana-icon]="
-                        'url(' + specialManaIconPath(card.specialMana!) + ')'
-                      "
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ specialManaEffectText(card.specialMana!) }}</p>
-                </ng-template>
-                <ng-template #manaTokenTip>
-                  <strong>{{ 'card.manaToken.title' | translate }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ 'card.manaToken.effect' | translate }}</p>
-                </ng-template>
-                <ng-template #freezeTip>
-                  <strong>{{ 'card.freeze.title' | translate }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p
-                    class="rich-tooltip__effect"
-                    [innerHTML]="'card.freeze.effect' | translate"
-                  ></p>
-                </ng-template>
-                <ng-template #revealedTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ 'card.revealed.title' | translate }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon rich-tooltip__special-icon--revealed"
-                      [style.--special-mana-icon]="revealedIconUrl"
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ 'card.revealed.effect' | translate }}</p>
-                </ng-template>
                 <ng-template #cardTip>
-                  @if (isMultiCardTooltip(card)) {
-                    <div class="rich-tooltip__multi">
-                      @if (card.tier === 'spell') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="spellTip" />
-                        </div>
-                      } @else if (card.tier === 'mana') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                        </div>
-                      } @else if (card.tier === 'freeze') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="freezeTip" />
-                        </div>
-                      } @else if (card.specialMana) {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="specialManaTip" />
-                        </div>
-                      }
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="revealedTip" />
-                      </div>
-                    </div>
-                  } @else {
-                    <ng-container [ngTemplateOutlet]="revealedTip" />
-                  }
+                  <app-card-tooltip [card]="card" />
                 </ng-template>
                 <app-card
                   class="board__hand-card board__hand-card--mirrored board__hand-card--revealing"
@@ -190,14 +86,14 @@
                   [size]="handArcCardWidth"
                   [appTooltip]="cardTip"
                   tooltipPosition="top"
-                  [style]="handCardStyle(i, opponentHandCount(), opponentHandTrackWidth(), true)"
+                  [style]="handCardStyle(i, opponentHandCount(), opponentHandTrack.width(), true)"
                 />
               } @else {
                 <div
                   class="board__hand-card board__hand-card--back board__hand-card--mirrored"
                   [class.board__card--drawing]="cardIsDrawing(card.id)"
                   [style.--draw-delay.ms]="cardDrawDelayMs(card.id)"
-                  [style]="handCardStyle(i, opponentHandCount(), opponentHandTrackWidth(), true)"
+                  [style]="handCardStyle(i, opponentHandCount(), opponentHandTrack.width(), true)"
                   aria-hidden="true"
                 >
                   <div
@@ -210,110 +106,30 @@
           </div>
 
           <div class="board__hand-box-side">
-            <button
-              type="button"
-              class="board__deck-trigger board__deck-trigger--pile"
-              (click)="openOpponentPileDialog()"
-            >
-              <app-deck
-                [size]="handCardWidth"
-                [count]="opponentDeckCount()"
-                [cardBack]="opponentCardBack()"
-                [mirrored]="true"
-                [showLabel]="false"
-                [showCount]="false"
-                [label]="'board.fonte.mazzo' | translate"
-                [emptyPlaceholder]="'boxed-text'"
-                [appTooltip]="'board.deckRemaining' | translate: { count: opponentDeckCount() }"
-                tooltipPosition="bottom"
-              />
-            </button>
+            <app-pile-button
+              kind="deck"
+              [size]="handCardWidth"
+              [count]="opponentDeckCount()"
+              [cardBack]="opponentCardBack()"
+              [mirrored]="true"
+              tooltipPosition="bottom"
+              (activate)="openOpponentPileDialog()"
+            />
           </div>
         </div>
 
         <!-- Wand panels: only the bottom third of each card stays on screen — label card touches
          the screen's top border, the rest hangs off past it. The element card is slid in behind
          and peeks out below. Description/hr/label order is flipped vs. the player's row. -->
-        <div
-          class="board__wand-panels board__wand-panels--opponent"
-          [style.--wand-card-width.px]="wandCardWidth"
-          [style.--wand-label-height.px]="wandLabelHeight"
-        >
-          <div class="board__wand-title board__wand-title--opponent">
-            {{ 'board.wand.title' | translate }}
-          </div>
-
-          <!-- Ordine invertito rispetto al riquadro del giocatore (punta, asta, manico): là la bacchetta
-           è a destra quindi la punta (adiacente alla mano) è a sinistra e il manico all'estremità
-           destra dello schermo; qui la bacchetta è a sinistra, quindi manico all'estremità sinistra
-           e punta adiacente alla mano, per mantenere le stesse adiacenze relative. -->
-          <div class="board__wand-panel">
-            <div
-              class="board__wand-card board__wand-card--opponent"
-              [style.--el-color]="opponentHandle() ? elementColorVar(opponentHandle()!) : null"
-            >
-              <p class="board__wand-card-effect">{{ handleEffectText(opponentHandle()) }}</p>
-              <hr class="board__wand-card-hr" />
-              <span class="board__wand-card-label">{{ 'board.wand.handle' | translate }}</span>
-            </div>
-            @if (opponentHandle(); as el) {
-              <app-card
-                class="board__wand-peek"
-                [element]="el"
-                [size]="wandCardWidth"
-                [header]="true"
-                [headerAlign]="'bottom'"
-                [style.margin-top.px]="-wandPeekOverlap"
-              />
-            }
-          </div>
-
-          <div class="board__wand-panel">
-            <div
-              class="board__wand-card board__wand-card--opponent"
-              [style.--el-color]="opponentBody() ? elementColorVar(opponentBody()!) : null"
-            >
-              <p class="board__wand-card-effect">{{ bodyEffectText(opponentBody()) }}</p>
-              <hr class="board__wand-card-hr" />
-              <span class="board__wand-card-label">{{ 'board.wand.body' | translate }}</span>
-            </div>
-            @if (opponentBody(); as el) {
-              <app-card
-                class="board__wand-peek"
-                [element]="el"
-                [size]="wandCardWidth"
-                [header]="true"
-                [headerAlign]="'bottom'"
-                [style.margin-top.px]="-wandPeekOverlap"
-              />
-            }
-          </div>
-
-          <div class="board__wand-panel">
-            <div
-              class="board__wand-card board__wand-card--opponent"
-              [style.--el-color]="
-                opponentTip() ? elementColorVar($any(opponentTip()!.element)) : null
-              "
-            >
-              <p class="board__wand-card-effect">{{ 'board.wand.tipEffect' | translate }}</p>
-              <hr class="board__wand-card-hr" />
-              <span class="board__wand-card-label">{{ 'board.wand.tip' | translate }}</span>
-            </div>
-            @if (opponentTip(); as tip) {
-              <app-card
-                class="board__wand-peek"
-                [element]="tip.element"
-                [manaBonus]="tip.manaBonus ?? 0"
-                [specialMana]="tip.specialMana ?? null"
-                [size]="wandCardWidth"
-                [header]="true"
-                [headerAlign]="'bottom'"
-                [style.margin-top.px]="-wandPeekOverlap"
-              />
-            }
-          </div>
-        </div>
+        <app-wand-panels
+          side="opponent"
+          [tip]="opponentTip()"
+          [body]="opponentBody()"
+          [handle]="opponentHandle()"
+          [cardWidth]="wandCardWidth"
+          [labelHeight]="wandLabelHeight"
+          [peekOverlap]="wandPeekOverlap"
+        />
       </section>
 
       <!-- ═══════════════ FONTE ARCANA (middle 1/3) ═══════════════ -->
@@ -395,23 +211,14 @@
                 [emptyPlaceholder]="'boxed'"
               />
             </button>
-            <button
-              type="button"
-              class="board__deck-trigger board__deck-trigger--pile"
-              (click)="openCommonDiscardDialog()"
-            >
-              <app-deck
-                [size]="fonteCardWidth"
-                [count]="commonDiscardCount()"
-                [faceUp]="true"
-                [topElement]="commonDiscardTop()"
-                [topManaBonus]="commonDiscardTopManaBonus()"
-                [topSpecialMana]="commonDiscardTopSpecialMana()"
-                [messy]="true"
-                [label]="'board.fonte.scarti' | translate"
-                [emptyPlaceholder]="'boxed'"
-              />
-            </button>
+            <app-pile-button
+              kind="discard"
+              variant="fonte"
+              [size]="fonteCardWidth"
+              [count]="commonDiscardCount()"
+              [top]="commonDiscardTopCard()"
+              (activate)="openCommonDiscardDialog()"
+            />
           </div>
 
           <!-- Group 3: Fonte Arcana — its own header/content/footer, scoped to just this group -->
@@ -469,21 +276,14 @@
                 }
               </div>
 
-              <button
-                type="button"
-                class="board__deck-trigger board__deck-trigger--pile"
-                (click)="openAdvancedDiscardDialog()"
-              >
-                <app-deck
-                  [size]="fonteCardWidth"
-                  [count]="advancedDiscardCount()"
-                  [faceUp]="true"
-                  [topElement]="advancedDiscardTop()"
-                  [messy]="true"
-                  [label]="'board.fonte.scarti' | translate"
-                  [emptyPlaceholder]="'boxed'"
-                />
-              </button>
+              <app-pile-button
+                kind="discard"
+                variant="fonte"
+                [size]="fonteCardWidth"
+                [count]="advancedDiscardCount()"
+                [top]="advancedDiscardTopCard()"
+                (activate)="openAdvancedDiscardDialog()"
+              />
             </div>
 
             <div class="board__fonte-footer">
@@ -512,55 +312,8 @@
             <p class="board__collect-prompt">{{ 'board.fonte.collectPrompt' | translate }}</p>
             <div class="board__collect-cards">
               @for (card of pair; track card.id) {
-                <!-- Stesso tooltip ricco #specialManaTip usato in mano (vedi board.component.scss, .rich-tooltip__*). -->
-                <ng-template #specialManaTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ i18n.specialManaLabel(card.specialMana!) }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon"
-                      [class.rich-tooltip__special-icon--prismatic]="
-                        card.specialMana === 'prismatic'
-                      "
-                      [class.rich-tooltip__special-icon--vital]="card.specialMana === 'vital'"
-                      [class.rich-tooltip__special-icon--chaotic]="card.specialMana === 'chaotic'"
-                      [style.--special-mana-icon]="
-                        'url(' + specialManaIconPath(card.specialMana!) + ')'
-                      "
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ specialManaEffectText(card.specialMana!) }}</p>
-                </ng-template>
-                <!-- Occhio (5.x) — le carte pescate in Raccolta sono sempre tier 'base' (mai spell/freeze/
-                 mana), quindi l'unica combinazione possibile qui è con #specialManaTip sopra. -->
-                <ng-template #revealedTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ 'card.revealed.title' | translate }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon rich-tooltip__special-icon--revealed"
-                      [style.--special-mana-icon]="revealedIconUrl"
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ 'card.revealed.effect' | translate }}</p>
-                </ng-template>
                 <ng-template #collectCardTip>
-                  @if (card.specialMana && card.revealedToOpponent) {
-                    <div class="rich-tooltip__multi">
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="specialManaTip" />
-                      </div>
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="revealedTip" />
-                      </div>
-                    </div>
-                  } @else if (card.specialMana) {
-                    <ng-container [ngTemplateOutlet]="specialManaTip" />
-                  } @else if (card.revealedToOpponent) {
-                    <ng-container [ngTemplateOutlet]="revealedTip" />
-                  }
+                  <app-card-tooltip [card]="card" />
                 </ng-template>
                 <button type="button" class="board__collect-card" (click)="keepCard(card)">
                   <app-card
@@ -570,9 +323,7 @@
                     [revealedToOpponent]="card.revealedToOpponent ?? false"
                     [size]="handArcCardWidth"
                     [class.board__collect-card__art--bonus]="collectCardRevealing(card)"
-                    [appTooltip]="
-                      card.specialMana || card.revealedToOpponent ? collectCardTip : null
-                    "
+                    [appTooltip]="hasCardTooltip(card) ? collectCardTip : null"
                     tooltipPosition="top"
                   />
                   <!-- Elemento richiesto da una formula pinnata (Qualità della vita), vedi anche Fonte
@@ -647,138 +398,24 @@
           [style.right.px]="handBoxWandInset"
         >
           <div class="board__hand-box-side">
-            <button
-              type="button"
-              class="board__deck-trigger board__deck-trigger--pile"
-              (click)="openOwnPileDialog()"
-            >
-              <app-deck
-                [size]="handCardWidth"
-                [count]="playerDeckCount()"
-                [cardBack]="playerCardBack()"
-                [showLabel]="false"
-                [showCount]="false"
-                [label]="'board.fonte.mazzo' | translate"
-                [emptyPlaceholder]="'boxed-text'"
-                [appTooltip]="'board.deckRemaining' | translate: { count: playerDeckCount() }"
-                tooltipPosition="top"
-              />
-            </button>
+            <app-pile-button
+              kind="deck"
+              [size]="handCardWidth"
+              [count]="playerDeckCount()"
+              [cardBack]="playerCardBack()"
+              (activate)="openOwnPileDialog()"
+            />
           </div>
 
           <div
             class="board__hand-track"
-            #playerHandTrack
+            appTrackWidth #playerHandTrack="appTrackWidth"
             role="region"
             [attr.aria-label]="'board.handAriaPlayer' | translate"
           >
             @for (card of playerHand(); track card.id) {
-              <!-- Tooltip ricco solo per le carte incantesimo — dichiarato qui (non dentro un @if) così il
-               ref #spellTip resta visibile alla app-card sotto, nella stessa iterazione. -->
-              <ng-template #spellTip>
-                <div class="rich-tooltip__spell-header">
-                  {{ 'card.spell.category' | translate }}
-                </div>
-                <strong>{{ spellName(card) }}</strong>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect" [innerHTML]="spellEffectSummary(card)"></p>
-                @if (spellFlavor(card); as flavor) {
-                  <p class="rich-tooltip__flavor">
-                    <em>{{ flavor }}</em>
-                  </p>
-                }
-              </ng-template>
-              <!-- Tooltip ricco per il mana speciale (3.2) — il solo badge/aria-label non ne spiega
-               l'effetto a chi non conosce già la regola. Mai insieme a #spellTip sopra: specialMana
-               esiste solo su carte tier 'base', mai su carte incantesimo. -->
-              <ng-template #specialManaTip>
-                <div class="rich-tooltip__header">
-                  <strong>{{ i18n.specialManaLabel(card.specialMana!) }}</strong>
-                  <span
-                    class="rich-tooltip__special-icon"
-                    [class.rich-tooltip__special-icon--prismatic]="card.specialMana === 'prismatic'"
-                    [class.rich-tooltip__special-icon--vital]="card.specialMana === 'vital'"
-                    [class.rich-tooltip__special-icon--chaotic]="card.specialMana === 'chaotic'"
-                    [style.--special-mana-icon]="
-                      'url(' + specialManaIconPath(card.specialMana!) + ')'
-                    "
-                    aria-hidden="true"
-                  ></span>
-                </div>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect">{{ specialManaEffectText(card.specialMana!) }}</p>
-              </ng-template>
-              <!-- Stesso tooltip #manaTokenTip della dialog di raccolta (mana accumulato, 1.4.3) — mai insieme
-               a #spellTip/#specialManaTip: tier 'mana' non è mai né 'spell' né una base con mana speciale. -->
-              <ng-template #manaTokenTip>
-                <strong>{{ 'card.manaToken.title' | translate }}</strong>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect">{{ 'card.manaToken.effect' | translate }}</p>
-              </ng-template>
-              <!-- Congelamento (2.3.1) — stesso schema #manaTokenTip sopra, ma [innerHTML] invece di
-               interpolazione: card.freeze.effect porta un <em> incorporato (vedi en/it.json) per
-               enfatizzare "si scioglie" a metà frase, cosa che {{ }} non renderizzerebbe. -->
-              <ng-template #freezeTip>
-                <strong>{{ 'card.freeze.title' | translate }}</strong>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect" [innerHTML]="'card.freeze.effect' | translate"></p>
-              </ng-template>
-              <!-- Occhio (5.x, Card.revealedToOpponent) — unico tra i tooltip qui sopra che può comparire
-               INSIEME a uno degli altri (una carta 'base' con mana speciale può anche essere stata
-               rivelata) invece che in alternativa: da qui in poi la scelta tra "uno solo" e "affiancati
-               in #cardTip sotto (isMultiCardTooltip). -->
-              <ng-template #revealedTip>
-                <div class="rich-tooltip__header">
-                  <strong>{{ 'card.revealed.title' | translate }}</strong>
-                  <span
-                    class="rich-tooltip__special-icon rich-tooltip__special-icon--revealed"
-                    [style.--special-mana-icon]="revealedIconUrl"
-                    aria-hidden="true"
-                  ></span>
-                </div>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect">{{ 'card.revealed.effect' | translate }}</p>
-              </ng-template>
-              <!-- Compone i tooltip sopra secondo cardTooltipFlags/isMultiCardTooltip (board.component.ts):
-               uno solo di spell/freeze/mana-token/specialMana può valere per una data carta (il tier è
-               uno solo, specialMana esiste solo su 'base'), revealedToOpponent può aggiungersi a
-               qualunque di essi — in quel caso i blocchi si affiancano in #rich-tooltip__multi invece
-               che sceglierne uno solo. -->
               <ng-template #cardTip>
-                @if (isMultiCardTooltip(card)) {
-                  <div class="rich-tooltip__multi">
-                    @if (card.tier === 'spell') {
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="spellTip" />
-                      </div>
-                    } @else if (card.tier === 'mana') {
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                      </div>
-                    } @else if (card.tier === 'freeze') {
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="freezeTip" />
-                      </div>
-                    } @else if (card.specialMana) {
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="specialManaTip" />
-                      </div>
-                    }
-                    <div class="rich-tooltip__multi-item">
-                      <ng-container [ngTemplateOutlet]="revealedTip" />
-                    </div>
-                  </div>
-                } @else if (card.tier === 'spell') {
-                  <ng-container [ngTemplateOutlet]="spellTip" />
-                } @else if (card.tier === 'mana') {
-                  <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                } @else if (card.tier === 'freeze') {
-                  <ng-container [ngTemplateOutlet]="freezeTip" />
-                } @else if (card.specialMana) {
-                  <ng-container [ngTemplateOutlet]="specialManaTip" />
-                } @else if (card.revealedToOpponent) {
-                  <ng-container [ngTemplateOutlet]="revealedTip" />
-                }
+                <app-card-tooltip [card]="card" />
               </ng-template>
               <app-action-menu [items]="handCardMenuItems(card, $index)">
                 <app-card
@@ -800,7 +437,7 @@
                   [appTooltip]="hasCardTooltip(card) ? cardTip : null"
                   tooltipPosition="top"
                   [style]="
-                    handCardStyle($index, playerHand().length, playerHandTrackWidth(), false)
+                    handCardStyle($index, playerHand().length, playerHandTrack.width(), false)
                   "
                 />
               </app-action-menu>
@@ -817,151 +454,38 @@
                 [showMana]="ghost.card.tier !== 'freeze'"
                 [freeze]="ghost.card.tier === 'freeze'"
                 [size]="handArcCardWidth"
-                [style]="handCardStyle(ghost.index, ghost.total, playerHandTrackWidth(), false)"
+                [style]="handCardStyle(ghost.index, ghost.total, playerHandTrack.width(), false)"
                 aria-hidden="true"
               />
             }
           </div>
 
           <div class="board__hand-box-side">
-            <button
-              type="button"
-              class="board__deck-trigger board__deck-trigger--pile"
-              (click)="openOwnPileDialog()"
-            >
-              <app-deck
-                [size]="handCardWidth"
-                [count]="playerDiscardCount()"
-                [cardBack]="playerCardBack()"
-                [faceUp]="true"
-                [topElement]="playerDiscardTop()"
-                [topManaBonus]="playerDiscardTopManaBonus()"
-                [topSpecialMana]="playerDiscardTopSpecialMana()"
-                [topFreeze]="playerDiscardTopFreeze()"
-                [topRevealedToOpponent]="playerDiscardTopRevealed()"
-                [messy]="true"
-                [showLabel]="false"
-                [showCount]="false"
-                [label]="'board.fonte.scarti' | translate"
-                [emptyPlaceholder]="'boxed-text'"
-                [appTooltip]="'board.deckDiscarded' | translate: { count: playerDiscardCount() }"
-                tooltipPosition="top"
-              />
-            </button>
+            <app-pile-button
+              kind="discard"
+              [size]="handCardWidth"
+              [count]="playerDiscardCount()"
+              [top]="playerDiscardTopCard()"
+              [cardBack]="playerCardBack()"
+              (activate)="openOwnPileDialog()"
+            />
           </div>
         </div>
 
         <!-- Wand panels: only the top third of each card stays on screen — label card touches
          the screen's bottom border, the rest hangs off past it, as if laid on the table.
          The element card slides in behind and peeks out above it. -->
-        <div
-          class="board__wand-panels board__wand-panels--player"
-          [style.--wand-card-width.px]="wandCardWidth"
-          [style.--wand-label-height.px]="wandLabelHeight"
-        >
-          <div class="board__wand-title board__wand-title--player">
-            {{ 'board.wand.title' | translate }}
-          </div>
-
-          <div class="board__wand-panel">
-            @if (playerTip(); as tip) {
-              <!-- Stesso tooltip ricco delle carte in mano (vedi #specialManaTip nel loop della mano) — ref
-               separato perché quello è scoped a quel @for, non visibile qui. -->
-              <ng-template #tipSpecialManaTip>
-                <div class="rich-tooltip__header">
-                  <strong>{{ i18n.specialManaLabel(tip.specialMana!) }}</strong>
-                  <span
-                    class="rich-tooltip__special-icon"
-                    [class.rich-tooltip__special-icon--prismatic]="tip.specialMana === 'prismatic'"
-                    [class.rich-tooltip__special-icon--vital]="tip.specialMana === 'vital'"
-                    [class.rich-tooltip__special-icon--chaotic]="tip.specialMana === 'chaotic'"
-                    [style.--special-mana-icon]="
-                      'url(' + specialManaIconPath(tip.specialMana!) + ')'
-                    "
-                    aria-hidden="true"
-                  ></span>
-                </div>
-                <hr class="rich-tooltip__rule" />
-                <p class="rich-tooltip__effect">{{ specialManaEffectText(tip.specialMana!) }}</p>
-              </ng-template>
-              <app-card
-                class="board__wand-peek"
-                [element]="tip.element"
-                [manaBonus]="tip.manaBonus ?? 0"
-                [specialMana]="tip.specialMana ?? null"
-                [size]="wandCardWidth"
-                [header]="true"
-                [class.board__hand-card--gold]="handCardHighlight(tip) === 'gold'"
-                [class.board__hand-card--blue]="handCardHighlight(tip) === 'blue'"
-                [appTooltip]="tip.specialMana ? tipSpecialManaTip : null"
-                tooltipPosition="top"
-                [style.margin-bottom.px]="tipEntering() ? 0 : -wandPeekOverlap"
-              />
-            }
-            <!-- Carta appena uscita dalla punta (consumata, spesa in una combinazione, o come mana per un
-             incantesimo) — stessa animazione di sparizione delle carte in mano, invece di un salto secco. -->
-            @if (tipVanishing(); as ghost) {
-              <app-card
-                class="board__wand-peek board__hand-card--vanishing"
-                [element]="ghost.element"
-                [manaBonus]="ghost.manaBonus ?? 0"
-                [specialMana]="ghost.specialMana ?? null"
-                [size]="wandCardWidth"
-                [header]="true"
-                [style.margin-bottom.px]="-wandPeekOverlap"
-                aria-hidden="true"
-              />
-            }
-            <div
-              class="board__wand-card board__wand-card--player"
-              [style.--el-color]="playerTip() ? elementColorVar($any(playerTip()!.element)) : null"
-            >
-              <span class="board__wand-card-label">{{ 'board.wand.tip' | translate }}</span>
-              <hr class="board__wand-card-hr" />
-              <p class="board__wand-card-effect">{{ 'board.wand.tipEffect' | translate }}</p>
-            </div>
-          </div>
-
-          <div class="board__wand-panel">
-            @if (playerBody(); as el) {
-              <app-card
-                class="board__wand-peek"
-                [element]="el"
-                [size]="wandCardWidth"
-                [header]="true"
-                [style.margin-bottom.px]="bodyEntering() ? 0 : -wandPeekOverlap"
-              />
-            }
-            <div
-              class="board__wand-card board__wand-card--player"
-              [style.--el-color]="playerBody() ? elementColorVar(playerBody()!) : null"
-            >
-              <span class="board__wand-card-label">{{ 'board.wand.body' | translate }}</span>
-              <hr class="board__wand-card-hr" />
-              <p class="board__wand-card-effect">{{ bodyEffectText(playerBody()) }}</p>
-            </div>
-          </div>
-
-          <div class="board__wand-panel">
-            @if (playerHandle(); as el) {
-              <app-card
-                class="board__wand-peek"
-                [element]="el"
-                [size]="wandCardWidth"
-                [header]="true"
-                [style.margin-bottom.px]="handleEntering() ? 0 : -wandPeekOverlap"
-              />
-            }
-            <div
-              class="board__wand-card board__wand-card--player"
-              [style.--el-color]="playerHandle() ? elementColorVar(playerHandle()!) : null"
-            >
-              <span class="board__wand-card-label">{{ 'board.wand.handle' | translate }}</span>
-              <hr class="board__wand-card-hr" />
-              <p class="board__wand-card-effect">{{ handleEffectText(playerHandle()) }}</p>
-            </div>
-          </div>
-        </div>
+        <app-wand-panels
+          side="player"
+          [tip]="playerTip()"
+          [body]="playerBody()"
+          [handle]="playerHandle()"
+          [tipVanishing]="tipVanishing()"
+          [tipHighlight]="playerTipHighlight()"
+          [cardWidth]="wandCardWidth"
+          [labelHeight]="wandLabelHeight"
+          [peekOverlap]="wandPeekOverlap"
+        />
       </section>
     } @else {
       <!-- ═══════════════ LAYOUT COMPATTO (mobile/tablet) ═══════════════
@@ -1041,27 +565,18 @@
 
       <div class="board-compact__cluster board-compact__cluster--opponent">
         <div class="board-compact__hand-row">
-          <button
-            type="button"
-            class="board__deck-trigger board__deck-trigger--pile"
-            (click)="openOpponentPileDialog()"
-          >
-            <app-deck
-              [size]="compactOpponentHandCardWidth"
-              [count]="opponentDeckCount()"
-              [cardBack]="opponentCardBack()"
-              [mirrored]="true"
-              [showLabel]="false"
-              [showCount]="false"
-              [label]="'board.fonte.mazzo' | translate"
-              [emptyPlaceholder]="'boxed-text'"
-              [appTooltip]="'board.deckRemaining' | translate: { count: opponentDeckCount() }"
-              tooltipPosition="bottom"
-            />
-          </button>
+          <app-pile-button
+            kind="deck"
+            [size]="compactOpponentHandCardWidth"
+            [count]="opponentDeckCount()"
+            [cardBack]="opponentCardBack()"
+            [mirrored]="true"
+            tooltipPosition="bottom"
+            (activate)="openOpponentPileDialog()"
+          />
           <div
             class="board-compact__hand-overlap"
-            #compactOpponentHandTrack
+            appTrackWidth #compactOpponentHandTrack="appTrackWidth"
             aria-hidden="true"
             [style.height.px]="compactOpponentHandArcCardWidth * 1.5"
           >
@@ -1071,7 +586,7 @@
                   compactHandCardStyle(
                     i,
                     opponentHand().length,
-                    compactOpponentHandTrackWidth(),
+                    compactOpponentHandTrack.width(),
                     compactOpponentHandArcCardWidth
                   )
                 "
@@ -1082,96 +597,8 @@
                  mai comparire, anche solo per un istante, indipendentemente da eventuali bug del
                  flip in CardComponent. Scelta di template (@if/@else), non un prop da solo. -->
                 @if (card.revealedToOpponent) {
-                  <!-- Stessi ng-template ricchi del desktop (vedi opponentHand più sopra nel ramo
-                   desktop) — qui revealedToOpponent è SEMPRE true (il ramo @else sotto copre il
-                   resto), quindi #cardTip include sempre #revealedTip, più uno tra spell/freeze/
-                   mana-token/specialMana se la carta è anche una di quelle. -->
-                  <ng-template #spellTip>
-                    <div class="rich-tooltip__spell-header">
-                      {{ 'card.spell.category' | translate }}
-                    </div>
-                    <strong>{{ spellName(card) }}</strong>
-                    <hr class="rich-tooltip__rule" />
-                    <p class="rich-tooltip__effect" [innerHTML]="spellEffectSummary(card)"></p>
-                    @if (spellFlavor(card); as flavor) {
-                      <p class="rich-tooltip__flavor">
-                        <em>{{ flavor }}</em>
-                      </p>
-                    }
-                  </ng-template>
-                  <ng-template #specialManaTip>
-                    <div class="rich-tooltip__header">
-                      <strong>{{ i18n.specialManaLabel(card.specialMana!) }}</strong>
-                      <span
-                        class="rich-tooltip__special-icon"
-                        [class.rich-tooltip__special-icon--prismatic]="
-                          card.specialMana === 'prismatic'
-                        "
-                        [class.rich-tooltip__special-icon--vital]="card.specialMana === 'vital'"
-                        [class.rich-tooltip__special-icon--chaotic]="card.specialMana === 'chaotic'"
-                        [style.--special-mana-icon]="
-                          'url(' + specialManaIconPath(card.specialMana!) + ')'
-                        "
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-                    <hr class="rich-tooltip__rule" />
-                    <p class="rich-tooltip__effect">
-                      {{ specialManaEffectText(card.specialMana!) }}
-                    </p>
-                  </ng-template>
-                  <ng-template #manaTokenTip>
-                    <strong>{{ 'card.manaToken.title' | translate }}</strong>
-                    <hr class="rich-tooltip__rule" />
-                    <p class="rich-tooltip__effect">{{ 'card.manaToken.effect' | translate }}</p>
-                  </ng-template>
-                  <ng-template #freezeTip>
-                    <strong>{{ 'card.freeze.title' | translate }}</strong>
-                    <hr class="rich-tooltip__rule" />
-                    <p
-                      class="rich-tooltip__effect"
-                      [innerHTML]="'card.freeze.effect' | translate"
-                    ></p>
-                  </ng-template>
-                  <ng-template #revealedTip>
-                    <div class="rich-tooltip__header">
-                      <strong>{{ 'card.revealed.title' | translate }}</strong>
-                      <span
-                        class="rich-tooltip__special-icon rich-tooltip__special-icon--revealed"
-                        [style.--special-mana-icon]="revealedIconUrl"
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-                    <hr class="rich-tooltip__rule" />
-                    <p class="rich-tooltip__effect">{{ 'card.revealed.effect' | translate }}</p>
-                  </ng-template>
                   <ng-template #cardTip>
-                    @if (isMultiCardTooltip(card)) {
-                      <div class="rich-tooltip__multi">
-                        @if (card.tier === 'spell') {
-                          <div class="rich-tooltip__multi-item">
-                            <ng-container [ngTemplateOutlet]="spellTip" />
-                          </div>
-                        } @else if (card.tier === 'mana') {
-                          <div class="rich-tooltip__multi-item">
-                            <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                          </div>
-                        } @else if (card.tier === 'freeze') {
-                          <div class="rich-tooltip__multi-item">
-                            <ng-container [ngTemplateOutlet]="freezeTip" />
-                          </div>
-                        } @else if (card.specialMana) {
-                          <div class="rich-tooltip__multi-item">
-                            <ng-container [ngTemplateOutlet]="specialManaTip" />
-                          </div>
-                        }
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="revealedTip" />
-                        </div>
-                      </div>
-                    } @else {
-                      <ng-container [ngTemplateOutlet]="revealedTip" />
-                    }
+                    <app-card-tooltip [card]="card" />
                   </ng-template>
                   <app-card
                     class="board-compact__hand-card--revealing"
@@ -1202,151 +629,25 @@
               </div>
             }
           </div>
-          <button
-            type="button"
-            class="board__deck-trigger board__deck-trigger--pile"
-            (click)="openOpponentPileDialog()"
-          >
-            <app-deck
-              [size]="compactOpponentHandCardWidth"
-              [count]="opponentDiscardCount()"
-              [cardBack]="opponentCardBack()"
-              [mirrored]="true"
-              [faceUp]="true"
-              [messy]="true"
-              [topElement]="opponentDiscardTop()"
-              [topManaBonus]="opponentDiscardTopManaBonus()"
-              [topSpecialMana]="opponentDiscardTopSpecialMana()"
-              [topFreeze]="opponentDiscardTopFreeze()"
-              [topRevealedToOpponent]="opponentDiscardTopRevealed()"
-              [showLabel]="false"
-              [showCount]="false"
-              [label]="'board.fonte.scarti' | translate"
-              [emptyPlaceholder]="'boxed-text'"
-              [appTooltip]="'board.deckDiscarded' | translate: { count: opponentDiscardCount() }"
-              tooltipPosition="bottom"
-            />
-          </button>
+          <app-pile-button
+            kind="discard"
+            [size]="compactOpponentHandCardWidth"
+            [count]="opponentDiscardCount()"
+            [top]="opponentDiscardTopCard()"
+            [cardBack]="opponentCardBack()"
+            [mirrored]="true"
+            tooltipPosition="bottom"
+            (activate)="openOpponentPileDialog()"
+          />
         </div>
 
-        @if (layoutTier() === 'tablet') {
-          <!-- Tablet: ogni sezione è divisa in riga, non più in sovraimpressione — 20% label (libera in
-           alto a sinistra), 80% carta col SUO solito header (icona+nome, [header]="true", come nel
-           ramo mobile sotto), mai più grande del proprio contenitore in nessuna delle due dimensioni
-           (compactWandOverlayCardWidth: min tra l'80% di larghezza e l'altezza di una sezione
-           convertita in larghezza). Stesso ordine invertito (manico, asta, punta) della striscia. -->
-          <div
-            class="board-compact__wand-strip board-compact__wand-strip--opponent"
-            #compactOpponentWandTrack
-          >
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.handle' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (opponentHandle(); as el) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [element]="el"
-                    [size]="compactWandOverlayCardWidth(compactOpponentWandTrackWidth())"
-                    [header]="true"
-                    [headerAlign]="'bottom'"
-                  />
-                }
-              </div>
-            </div>
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.body' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (opponentBody(); as el) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [element]="el"
-                    [size]="compactWandOverlayCardWidth(compactOpponentWandTrackWidth())"
-                    [header]="true"
-                    [headerAlign]="'bottom'"
-                  />
-                }
-              </div>
-            </div>
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.tip' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (opponentTip(); as tip) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [element]="tip.element"
-                    [manaBonus]="tip.manaBonus ?? 0"
-                    [specialMana]="tip.specialMana ?? null"
-                    [size]="compactWandOverlayCardWidth(compactOpponentWandTrackWidth())"
-                    [header]="true"
-                    [headerAlign]="'bottom'"
-                  />
-                }
-              </div>
-            </div>
-          </div>
-        } @else {
-          <!-- Mobile: etichette punta/asta/manico — ordine invertito (manico, asta, punta) rispetto al
-           giocatore, stessa convenzione del desktop. -->
-          <div
-            class="board-compact__wand-strip board-compact__wand-strip--opponent"
-            #compactOpponentWandTrack
-          >
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.handle' | translate }}</span>
-            </div>
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.body' | translate }}</span>
-            </div>
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.tip' | translate }}</span>
-            </div>
-          </div>
-
-          <!-- Carta incastonata/trattenuta, tra le etichette e la Fonte (il centro sta sotto per
-           l'avversario) — stessa idea del desktop (board__wand-peek: header true, così la porzione
-           visibile mostra icona+nome invece di un frammento a caso), adattata alla striscia compatta
-           (molto più bassa dei pannelli da 252px del desktop): la finestra visibile è ritagliata
-           (overflow: hidden) invece di essere coperta da un pannello alto quanto la carta. Stesso
-           ordine invertito della striscia sopra. Nessuna animazione d'ingresso per l'avversario (non
-           ce l'ha nemmeno su desktop, solo il giocatore sotto). -->
-          <div class="board-compact__wand-peek">
-            <div class="board-compact__wand-peek-slot">
-              @if (opponentHandle(); as el) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [element]="el"
-                  [size]="compactWandSlotWidth(compactOpponentWandTrackWidth())"
-                  [header]="true"
-                  [headerAlign]="'bottom'"
-                />
-              }
-            </div>
-            <div class="board-compact__wand-peek-slot">
-              @if (opponentBody(); as el) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [element]="el"
-                  [size]="compactWandSlotWidth(compactOpponentWandTrackWidth())"
-                  [header]="true"
-                  [headerAlign]="'bottom'"
-                />
-              }
-            </div>
-            <div class="board-compact__wand-peek-slot">
-              @if (opponentTip(); as tip) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [element]="tip.element"
-                  [manaBonus]="tip.manaBonus ?? 0"
-                  [specialMana]="tip.specialMana ?? null"
-                  [size]="compactWandSlotWidth(compactOpponentWandTrackWidth())"
-                  [header]="true"
-                  [headerAlign]="'bottom'"
-                />
-              }
-            </div>
-          </div>
-        }
+        <app-compact-wand
+          side="opponent"
+          [tablet]="layoutTier() === 'tablet'"
+          [tip]="opponentTip()"
+          [body]="opponentBody()"
+          [handle]="opponentHandle()"
+        />
       </div>
 
       <!-- ZONA CENTRALE CONTESTUALE -->
@@ -1398,9 +699,9 @@
                     [count]="commonDiscardCount()"
                     [faceUp]="true"
                     [messy]="true"
-                    [topElement]="commonDiscardTop()"
-                    [topManaBonus]="commonDiscardTopManaBonus()"
-                    [topSpecialMana]="commonDiscardTopSpecialMana()"
+                    [topElement]="commonDiscardTopCard()?.element ?? null"
+                    [topManaBonus]="commonDiscardTopCard()?.manaBonus ?? 0"
+                    [topSpecialMana]="commonDiscardTopCard()?.specialMana ?? null"
                     [label]="'board.fonte.scarti' | translate"
                     emptyPlaceholder="boxed"
                     (click)="openCommonDiscardDialog()"
@@ -1454,7 +755,7 @@
                 [count]="advancedDiscardCount()"
                 [faceUp]="true"
                 [messy]="true"
-                [topElement]="advancedDiscardTop()"
+                [topElement]="advancedDiscardTopCard()?.element ?? null"
                 [showLabel]="compactFonteStackedShowLabel()"
                 [label]="'board.fonte.scarti' | translate"
                 emptyPlaceholder="boxed"
@@ -1553,166 +854,26 @@
 
       <!-- PLAYER -->
       <div class="board-compact__cluster board-compact__cluster--player">
-        @if (layoutTier() === 'tablet') {
-          <!-- Tablet: ogni sezione è divisa in riga, non più in sovraimpressione — 20% label (libera in
-           alto a sinistra), 80% carta col SUO solito header (icona+nome, [header]="true", come nel
-           ramo mobile sotto), mai più grande del proprio contenitore in nessuna delle due dimensioni
-           (compactWandOverlayCardWidth: min tra l'80% di larghezza e l'altezza di una sezione
-           convertita in larghezza). Animazione d'ingresso/uscita preservata via classe
-           (tipEntering()/bodyEntering()/handleEntering()/tipVanishing()). -->
-          <div
-            class="board-compact__wand-strip board-compact__wand-strip--player"
-            #compactPlayerWandTrack
-          >
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.tip' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (playerTip(); as tip) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [class.board-compact__wand-overlay-card--entering]="tipEntering()"
-                    [element]="tip.element"
-                    [manaBonus]="tip.manaBonus ?? 0"
-                    [specialMana]="tip.specialMana ?? null"
-                    [size]="compactWandOverlayCardWidth(compactPlayerWandTrackWidth())"
-                    [header]="true"
-                  />
-                }
-                @if (tipVanishing(); as ghost) {
-                  <app-card
-                    class="board-compact__wand-overlay-card board-compact__wand-overlay-card--vanishing"
-                    [element]="ghost.element"
-                    [manaBonus]="ghost.manaBonus ?? 0"
-                    [specialMana]="ghost.specialMana ?? null"
-                    [size]="compactWandOverlayCardWidth(compactPlayerWandTrackWidth())"
-                    [header]="true"
-                    aria-hidden="true"
-                  />
-                }
-              </div>
-            </div>
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.body' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (playerBody(); as el) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [class.board-compact__wand-overlay-card--entering]="bodyEntering()"
-                    [element]="el"
-                    [size]="compactWandOverlayCardWidth(compactPlayerWandTrackWidth())"
-                    [header]="true"
-                  />
-                }
-              </div>
-            </div>
-            <div class="board-compact__wand-slot board-compact__wand-slot--overlay">
-              <span class="board-compact__wand-label">{{ 'board.wand.handle' | translate }}</span>
-              <div class="board-compact__wand-overlay-card-wrap">
-                @if (playerHandle(); as el) {
-                  <app-card
-                    class="board-compact__wand-overlay-card"
-                    [class.board-compact__wand-overlay-card--entering]="handleEntering()"
-                    [element]="el"
-                    [size]="compactWandOverlayCardWidth(compactPlayerWandTrackWidth())"
-                    [header]="true"
-                  />
-                }
-              </div>
-            </div>
-          </div>
-        } @else {
-          <!-- Mobile: carta incastonata/trattenuta, header true come sul desktop (mostra icona+nome nella
-           finestra visibile invece di un frammento a caso) — finestra ritagliata (overflow: hidden),
-           non coperta da un pannello alto quanto la carta come sul desktop (qui non esiste, la
-           striscia è molto più bassa). Animazione d'ingresso preservata via classe invece che sul
-           margine (tipEntering()/bodyEntering()/handleEntering(): appare con un lieve scale-in invece
-           che di scatto — vedi board-compact__wand-peek-card--entering). -->
-          <div class="board-compact__wand-peek">
-            <div class="board-compact__wand-peek-slot">
-              @if (playerTip(); as tip) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [class.board-compact__wand-peek-card--entering]="tipEntering()"
-                  [element]="tip.element"
-                  [manaBonus]="tip.manaBonus ?? 0"
-                  [specialMana]="tip.specialMana ?? null"
-                  [size]="compactWandSlotWidth(compactPlayerWandTrackWidth())"
-                  [header]="true"
-                />
-              }
-              @if (tipVanishing(); as ghost) {
-                <app-card
-                  class="board-compact__wand-peek-card board-compact__wand-peek-card--vanishing"
-                  [element]="ghost.element"
-                  [manaBonus]="ghost.manaBonus ?? 0"
-                  [specialMana]="ghost.specialMana ?? null"
-                  [size]="compactWandSlotWidth(compactPlayerWandTrackWidth())"
-                  [header]="true"
-                  aria-hidden="true"
-                />
-              }
-            </div>
-            <div class="board-compact__wand-peek-slot">
-              @if (playerBody(); as el) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [class.board-compact__wand-peek-card--entering]="bodyEntering()"
-                  [element]="el"
-                  [size]="compactWandSlotWidth(compactPlayerWandTrackWidth())"
-                  [header]="true"
-                />
-              }
-            </div>
-            <div class="board-compact__wand-peek-slot">
-              @if (playerHandle(); as el) {
-                <app-card
-                  class="board-compact__wand-peek-card"
-                  [class.board-compact__wand-peek-card--entering]="handleEntering()"
-                  [element]="el"
-                  [size]="compactWandSlotWidth(compactPlayerWandTrackWidth())"
-                  [header]="true"
-                />
-              }
-            </div>
-          </div>
-
-          <div
-            class="board-compact__wand-strip board-compact__wand-strip--player"
-            #compactPlayerWandTrack
-          >
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.tip' | translate }}</span>
-            </div>
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.body' | translate }}</span>
-            </div>
-            <div class="board-compact__wand-slot">
-              <span class="board-compact__wand-label">{{ 'board.wand.handle' | translate }}</span>
-            </div>
-          </div>
-        }
+        <app-compact-wand
+          side="player"
+          [tablet]="layoutTier() === 'tablet'"
+          [tip]="playerTip()"
+          [body]="playerBody()"
+          [handle]="playerHandle()"
+          [tipVanishing]="tipVanishing()"
+        />
 
         <div class="board-compact__hand-row">
-          <button
-            type="button"
-            class="board__deck-trigger board__deck-trigger--pile"
-            (click)="openOwnPileDialog()"
-          >
-            <app-deck
-              [size]="handCardWidth"
-              [count]="playerDeckCount()"
-              [cardBack]="playerCardBack()"
-              [showLabel]="false"
-              [showCount]="false"
-              [label]="'board.fonte.mazzo' | translate"
-              [emptyPlaceholder]="'boxed-text'"
-              [appTooltip]="'board.deckRemaining' | translate: { count: playerDeckCount() }"
-              tooltipPosition="top"
-            />
-          </button>
+          <app-pile-button
+            kind="deck"
+            [size]="handCardWidth"
+            [count]="playerDeckCount()"
+            [cardBack]="playerCardBack()"
+            (activate)="openOwnPileDialog()"
+          />
           <div
             class="board-compact__hand-overlap"
-            #compactPlayerHandTrack
+            appTrackWidth #compactPlayerHandTrack="appTrackWidth"
             [style.height.px]="handArcCardWidth * 1.5"
           >
             @for (card of playerHand(); track card.id; let i = $index) {
@@ -1721,104 +882,13 @@
                   compactHandCardStyle(
                     i,
                     playerHand().length,
-                    compactPlayerHandTrackWidth(),
+                    compactPlayerHandTrack.width(),
                     handArcCardWidth
                   )
                 "
               >
-                <!-- Stessi ng-template ricchi del desktop (vedi playerHand nel ramo desktop). -->
-                <ng-template #spellTip>
-                  <div class="rich-tooltip__spell-header">
-                    {{ 'card.spell.category' | translate }}
-                  </div>
-                  <strong>{{ spellName(card) }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect" [innerHTML]="spellEffectSummary(card)"></p>
-                  @if (spellFlavor(card); as flavor) {
-                    <p class="rich-tooltip__flavor">
-                      <em>{{ flavor }}</em>
-                    </p>
-                  }
-                </ng-template>
-                <ng-template #specialManaTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ i18n.specialManaLabel(card.specialMana!) }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon"
-                      [class.rich-tooltip__special-icon--prismatic]="
-                        card.specialMana === 'prismatic'
-                      "
-                      [class.rich-tooltip__special-icon--vital]="card.specialMana === 'vital'"
-                      [class.rich-tooltip__special-icon--chaotic]="card.specialMana === 'chaotic'"
-                      [style.--special-mana-icon]="
-                        'url(' + specialManaIconPath(card.specialMana!) + ')'
-                      "
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ specialManaEffectText(card.specialMana!) }}</p>
-                </ng-template>
-                <ng-template #manaTokenTip>
-                  <strong>{{ 'card.manaToken.title' | translate }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ 'card.manaToken.effect' | translate }}</p>
-                </ng-template>
-                <ng-template #freezeTip>
-                  <strong>{{ 'card.freeze.title' | translate }}</strong>
-                  <hr class="rich-tooltip__rule" />
-                  <p
-                    class="rich-tooltip__effect"
-                    [innerHTML]="'card.freeze.effect' | translate"
-                  ></p>
-                </ng-template>
-                <ng-template #revealedTip>
-                  <div class="rich-tooltip__header">
-                    <strong>{{ 'card.revealed.title' | translate }}</strong>
-                    <span
-                      class="rich-tooltip__special-icon rich-tooltip__special-icon--revealed"
-                      [style.--special-mana-icon]="revealedIconUrl"
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <hr class="rich-tooltip__rule" />
-                  <p class="rich-tooltip__effect">{{ 'card.revealed.effect' | translate }}</p>
-                </ng-template>
                 <ng-template #cardTip>
-                  @if (isMultiCardTooltip(card)) {
-                    <div class="rich-tooltip__multi">
-                      @if (card.tier === 'spell') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="spellTip" />
-                        </div>
-                      } @else if (card.tier === 'mana') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                        </div>
-                      } @else if (card.tier === 'freeze') {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="freezeTip" />
-                        </div>
-                      } @else if (card.specialMana) {
-                        <div class="rich-tooltip__multi-item">
-                          <ng-container [ngTemplateOutlet]="specialManaTip" />
-                        </div>
-                      }
-                      <div class="rich-tooltip__multi-item">
-                        <ng-container [ngTemplateOutlet]="revealedTip" />
-                      </div>
-                    </div>
-                  } @else if (card.tier === 'spell') {
-                    <ng-container [ngTemplateOutlet]="spellTip" />
-                  } @else if (card.tier === 'mana') {
-                    <ng-container [ngTemplateOutlet]="manaTokenTip" />
-                  } @else if (card.tier === 'freeze') {
-                    <ng-container [ngTemplateOutlet]="freezeTip" />
-                  } @else if (card.specialMana) {
-                    <ng-container [ngTemplateOutlet]="specialManaTip" />
-                  } @else if (card.revealedToOpponent) {
-                    <ng-container [ngTemplateOutlet]="revealedTip" />
-                  }
+                  <app-card-tooltip [card]="card" />
                 </ng-template>
                 <app-action-menu [items]="handCardMenuItems(card, i)">
                   <app-card
@@ -1839,30 +909,14 @@
               </div>
             }
           </div>
-          <button
-            type="button"
-            class="board__deck-trigger board__deck-trigger--pile"
-            (click)="openOwnPileDialog()"
-          >
-            <app-deck
-              [size]="handCardWidth"
-              [count]="playerDiscardCount()"
-              [cardBack]="playerCardBack()"
-              [faceUp]="true"
-              [messy]="true"
-              [topElement]="playerDiscardTop()"
-              [topManaBonus]="playerDiscardTopManaBonus()"
-              [topSpecialMana]="playerDiscardTopSpecialMana()"
-              [topFreeze]="playerDiscardTopFreeze()"
-              [topRevealedToOpponent]="playerDiscardTopRevealed()"
-              [showLabel]="false"
-              [showCount]="false"
-              [label]="'board.fonte.scarti' | translate"
-              [emptyPlaceholder]="'boxed-text'"
-              [appTooltip]="'board.deckDiscarded' | translate: { count: playerDiscardCount() }"
-              tooltipPosition="top"
-            />
-          </button>
+          <app-pile-button
+            kind="discard"
+            [size]="handCardWidth"
+            [count]="playerDiscardCount()"
+            [top]="playerDiscardTopCard()"
+            [cardBack]="playerCardBack()"
+            (activate)="openOwnPileDialog()"
+          />
         </div>
       </div>
 

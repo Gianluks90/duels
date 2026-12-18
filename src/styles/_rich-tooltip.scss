@@ -1,0 +1,104 @@
+// Tooltip ricco (nome in grassetto, <hr>, corpo, nota finale in corsivo) condiviso da più template.
+// Mixin e non regole globali: i tooltip sono resi nell'overlay CDK, fuori da qualunque componente, quindi
+// ogni componente che dichiara il contenuto (BoardComponent, CardTooltipComponent) deve includerlo per
+// ricevere i propri attributi di incapsulamento.
+@mixin rules {
+  // Tooltip ricco (nome in grassetto, <hr>, corpo, nota finale in corsivo) — condiviso da quattro
+  // ng-template diversi in board.component.html: #spellTip (carte incantesimo in mano), #recipeTip
+  // (elementi della Fonte Arcana), #residuoTip (Residuo Arcano) e #specialManaTip (mana speciale in
+  // mano). Reso dentro .tooltip (tooltip.component.html) via CDK overlay, non annidato sotto .board.
+  .rich-tooltip__rule {
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
+    margin: var(--sp-1) 0;
+  }
+
+  .rich-tooltip__flavor {
+    margin: var(--sp-1) 0 0;
+    color: var(--text-muted);
+  }
+
+  // #residuoTip: le 2 formule (Fuoco+Acqua / Aria+Terra) come elenco puntato — qui il marker nativo
+  // del <li> è voluto (non il bug involontario visto nelle dialog CDK), quindi nessun list-style: none.
+  .rich-tooltip__list {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  // #specialManaTip: nome e icona sulla stessa riga, ai due estremi.
+  .rich-tooltip__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+
+  // #spellTip: banner di categoria sopra al nome — colori invertiti rispetto al resto del tooltip
+  // (sfondo oro, testo marrone scuro invece dello sfondo scuro/testo chiaro di .tooltip) per
+  // distinguerlo a colpo d'occhio come un'etichetta, non come contenuto. Margini negativi pari al
+  // padding di .tooltip (tooltip.component.scss) per "sanguinare" fino ai bordi esterni invece di
+  // restare rientrato come il resto del contenuto.
+  .rich-tooltip__spell-header {
+    margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3)) var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+    background: var(--text-heading);
+    color: #3a2410;
+    font-family: var(--font-ui);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  // Icona ricolorata via maschera CSS, stessa tecnica del badge su CardComponent (le SVG sorgente sono
+  // monocromatiche) — duplicata qui invece di condivisa: due componenti diversi, nessun mixin nel progetto.
+  .rich-tooltip__special-icon {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: currentColor;
+      -webkit-mask: var(--special-mana-icon) center / contain no-repeat;
+      mask: var(--special-mana-icon) center / contain no-repeat;
+    }
+
+    &--prismatic {
+      color: #d4a847;
+    }
+    &--vital {
+      color: #4caf50;
+    }
+    &--chaotic {
+      color: #d02f2f;
+    }
+    &--revealed {
+      color: #9aa0a6;
+    }
+  }
+
+  // Più di un tooltip ricco si applica alla stessa carta (es. mana speciale + Occhio, 5.x/3.2) — invece
+  // di sceglierne uno solo (comportamento di prima), li affianca in colonna, ciascuno il proprio
+  // blocco header/hr/corpo di sempre, separati da un filo verticale invece che dal solito <hr>
+  // orizzontale (qui la separazione è tra blocchi interi, non dentro lo stesso blocco).
+  .rich-tooltip__multi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  .rich-tooltip__multi-item {
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--border-subtle);
+
+    &:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+  }
+}

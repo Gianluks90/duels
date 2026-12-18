@@ -1,0 +1,144 @@
+// Ogni pannello impila due carte vere: il cartellino della sezione (etichetta, hr, effetto per
+// esteso) e — scivolata dietro — la carta dell'elemento in modalità header, così ne sporge solo una
+// striscia con icona e nome. Il pannello è a filo del bordo vero della zona (basso per il giocatore,
+// alto per l'avversario); il bordo piatto del cartellino simula che continui oltre il tavolo.
+:host {
+  position: absolute;
+  display: flex;
+  gap: calc(var(--sp-3) / 2);
+  z-index: 2;
+}
+
+:host(.wand-panels--player) {
+  right: var(--sp-4);
+  bottom: 0;
+  align-items: flex-end;
+}
+
+:host(.wand-panels--opponent) {
+  left: var(--sp-4);
+  top: 0;
+  align-items: flex-start;
+}
+
+.wand-panels__panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--wand-card-width, 168px);
+  flex-shrink: 0;
+}
+
+// Banner sulle 3 sezioni: solo etichetta di gruppo, non un contenitore condiviso. pointer-events: none
+// così non blocca i click sui cartellini sotto.
+.wand-panels__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--border-gold);
+  border-radius: 8px 8px 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-heading);
+  pointer-events: none;
+
+  &--opponent {
+    top: 0;
+    bottom: auto;
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+.wand-panels__peek {
+  position: relative;
+  z-index: 1;
+  // L'ingresso (carta che scivola dietro il cartellino) è animato da DropInDirective.
+
+  // Evidenziazione combo: oro se completabile subito, blu se ne fa parte ma non basta ancora.
+  &--gold {
+    box-shadow:
+      0 0 0 3px #d4a847,
+      0 0 18px 4px rgba(212, 168, 71, 0.7);
+  }
+
+  &--blue {
+    box-shadow:
+      0 0 0 3px #2f7fd0,
+      0 0 18px 4px rgba(47, 127, 208, 0.6);
+  }
+
+  // Carta appena uscita dalla punta: si alza e svanisce. Anima `top` (non `transform`) come le carte
+  // in mano; la durata combacia con VANISH_DURATION_MS (animation-queue.service.ts).
+  &--vanishing {
+    pointer-events: none;
+    animation: wand-peek-vanish 1s ease-in forwards;
+  }
+}
+
+@keyframes wand-peek-vanish {
+  0% {
+    opacity: 1;
+    top: 0;
+  }
+  100% {
+    opacity: 0;
+    top: -60px;
+  }
+}
+
+.wand-panels__card {
+  --el-color: var(--border-subtle);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  height: var(--wand-label-height, 252px);
+  background: var(--bg-panel);
+  border: 1px solid var(--el-color);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+
+  &--player {
+    justify-content: flex-start;
+    border-radius: 8px 8px 0 0;
+  }
+
+  &--opponent {
+    justify-content: flex-end;
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+.wand-panels__label {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-heading);
+}
+
+.wand-panels__hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 2px 0;
+}
+
+.wand-panels__effect {
+  font-size: 0.62rem;
+  text-align: center;
+  color: var(--text-muted);
+  line-height: 1.35;
+}

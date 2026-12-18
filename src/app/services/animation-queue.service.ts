@@ -29,9 +29,6 @@ export const VANISH_DURATION_MS = 1000;
 /** Ritardo prima di rivelare il bonus manico (1.4.3) su una coppia appena pescata in Raccolta, per
  * farlo notare invece di mostrarlo già risolto. */
 const COLLECT_BONUS_REVEAL_DELAY_MS = 900;
-/** Durata trascurabile per far scattare una transizione CSS (margin-bottom) invece di un salto secco
- * quando una carta arriva nella punta/asta/manico della bacchetta. */
-const WAND_ENTER_TRANSITION_MS = 20;
 /** Intervallo tra una carta e la successiva quando più carte arrivano insieme in mano (Fine turno,
  * Raccolta) — sia per il suono (stesso valore di AudioService.playFx, PlayFxOptions.intervalMs
  * default) sia per l'animation-delay CSS di board__hand-card--drawing, così il "colpo" sonoro e
@@ -107,10 +104,7 @@ export class AnimationQueueService {
   readonly vanishingCardIds = signal<ReadonlySet<string>>(new Set());
   readonly vanishingGhosts = signal<readonly VanishingGhost[]>([]);
   readonly revealedBonusIds = signal<ReadonlySet<string>>(new Set());
-  private readonly tipEnteringByRole = signal<Record<PlayerId, boolean>>(roleRecord(false));
   private readonly tipVanishingByRole = signal<Record<PlayerId, Card | null>>(roleRecord(null));
-  private readonly bodyEnteringByRole = signal<Record<PlayerId, boolean>>(roleRecord(false));
-  private readonly handleEnteringByRole = signal<Record<PlayerId, boolean>>(roleRecord(false));
   private readonly damageEventByRole = signal<Record<PlayerId, FlashEvent | null>>(
     roleRecord(null),
   );
@@ -132,20 +126,8 @@ export class AnimationQueueService {
     );
   }
 
-  tipEnteringFor(role: PlayerId | null): boolean {
-    return role ? this.tipEnteringByRole()[role] : false;
-  }
-
   tipVanishingFor(role: PlayerId | null): Card | null {
     return role ? this.tipVanishingByRole()[role] : null;
-  }
-
-  bodyEnteringFor(role: PlayerId | null): boolean {
-    return role ? this.bodyEnteringByRole()[role] : false;
-  }
-
-  handleEnteringFor(role: PlayerId | null): boolean {
-    return role ? this.handleEnteringByRole()[role] : false;
   }
 
   damageEventFor(role: PlayerId | null): FlashEvent | null {
@@ -250,7 +232,7 @@ export class AnimationQueueService {
   /**
    * Chiamato da BoardComponent ogni volta che arriva un nuovo GameState grezzo da Firestore.
    * `myRole` filtra gli eventi bacchetta (tip/asta/manico), oggi animati solo per il proprio
-   * pannello, mai per quello dell'avversario (board.component.html non lega mai tipEntering ecc. ai
+   * pannello, mai per quello dell'avversario (board.component.html non lega la bacchetta dell'avversario ai
    * pannelli opponentTip/Body/Handle).
    *
    * Se il salto rispetto all'ultimo GameState osservato è troppo grande per essere raccontato con
@@ -290,18 +272,11 @@ export class AnimationQueueService {
           this.audio.playFx('fonteReveal');
           this.stageDrawingCards(event.cards);
           break;
-        case 'wandTipFilled':
-          if (event.role === myRole) this.pulseEntering(this.tipEnteringByRole, event.role);
-          break;
+        // wandTipFilled / wandSocketFilled: l'ingresso nello slot è animato dai componenti bacchetta
+        // (WandPanelsComponent, CompactWandComponent) alla creazione della carta, non da un segnale a
+        // impulso; gli eventi restano per i voli A→B della Fase 4.
         case 'wandTipVanished':
           if (event.role === myRole) this.onWandTipVanished(event.role, event.card);
-          break;
-        case 'wandSocketFilled':
-          if (event.role === myRole) {
-            const target =
-              event.slot === 'body' ? this.bodyEnteringByRole : this.handleEnteringByRole;
-            this.pulseEntering(target, event.role);
-          }
           break;
         case 'collectBonusRevealed':
           this.onCollectBonusRevealed(event.cardIds);
@@ -394,15 +369,6 @@ export class AnimationQueueService {
     const timer = setTimeout(() => {
       this.tipVanishingByRole.update((rec) => ({ ...rec, [role]: null }));
     }, VANISH_DURATION_MS);
-    this.destroyRef.onDestroy(() => clearTimeout(timer));
-  }
-
-  private pulseEntering(target: WritableSignal<Record<PlayerId, boolean>>, role: PlayerId): void {
-    target.update((rec) => ({ ...rec, [role]: true }));
-    const timer = setTimeout(
-      () => target.update((rec) => ({ ...rec, [role]: false })),
-      WAND_ENTER_TRANSITION_MS,
-    );
     this.destroyRef.onDestroy(() => clearTimeout(timer));
   }
 
