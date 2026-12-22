@@ -4,3 +4,18 @@
 * {
     scrollbar-width: none;
 }
+// ── Rivelazione allo scroll (RevealDirective) ──────────────────────────────────
+.reveal:not(.is-revealed) {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.reveal {
+  transition:
+    opacity 600ms ease,
+    translate 600ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

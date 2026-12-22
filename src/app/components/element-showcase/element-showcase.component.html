@@ -1,0 +1,48 @@
+<div class="showcase" role="group" [attr.aria-label]="'landing.elements.title' | translate">
+  <ul class="showcase__cards">
+    @for (element of elements; track element; let i = $index) {
+      <li appReveal [style.transition-delay.ms]="i * 70">
+        <button
+          type="button"
+          class="showcase__pick"
+          [class.showcase__pick--active]="element === selected()"
+          [attr.aria-pressed]="element === selected()"
+          [attr.aria-label]="i18n.elementLabel(element)"
+          (click)="select(element)"
+          (pointerenter)="select(element)"
+          (focus)="select(element)"
+        >
+          <app-card [element]="element" [size]="92" [showMana]="false" />
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="showcase__detail panel" aria-live="polite">
+    <div class="showcase__head">
+      <h3 class="t-heading showcase__name">{{ i18n.elementLabel(selected()) }}</h3>
+      <span class="showcase__badge">{{ 'landing.elements.tier.' + tier() | translate }}</span>
+      <span class="showcase__badge showcase__badge--mana">
+        {{ 'landing.elements.mana' | translate: { value: mana() } }}
+      </span>
+    </div>
+
+    <p class="showcase__note">{{ note() }}</p>
+
+    @if (recipe().length > 0) {
+      <div class="showcase__recipe">
+        <span class="t-muted">{{ 'landing.elements.recipe' | translate }}</span>
+        <ul class="showcase__ingredients">
+          @for (base of recipe(); track $index) {
+            <li class="showcase__ingredient">
+              <app-card [element]="base" [size]="56" [showMana]="false" />
+              <span>{{ i18n.elementLabel(base) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <p class="t-muted">{{ 'landing.elements.source' | translate }}</p>
+    }
+  </div>
+</div>

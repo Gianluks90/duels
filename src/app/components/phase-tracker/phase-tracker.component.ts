@@ -25,14 +25,19 @@ export class PhaseTrackerComponent {
   /** Incantesimi in coda del giocatore di turno (5.2), non ancora risolti — un puntino dorato lampeggiante per ciascuno, sotto la label della fase Incantesimo. */
   readonly pendingSpellsCount = input<number>(0);
 
+  /** Falso fuori dalla partita (es. la landing): la linea delle fasi resta, senza il bottone "Prosegui". */
+  readonly showAdvance = input<boolean>(true);
+
   readonly advance = output<void>();
 
-  protected readonly pendingSpellsRange = computed(() => Array.from({ length: this.pendingSpellsCount() }, (_, i) => i));
+  protected readonly pendingSpellsRange = computed(() =>
+    Array.from({ length: this.pendingSpellsCount() }, (_, i) => i),
+  );
 
   /** 'attesa' esclusa dalla UI: ora che c'è un unico tracker condiviso (non uno per pannello), mostrare
    *  un pallino sempre "fatto" per una fase che non è mai quella attiva non aggiunge informazione —
    *  il turno mostrato parte da Preparazione. Resta comunque il primo valore in TURN_PHASES lato logica. */
-  protected readonly phases: readonly TurnPhase[] = TURN_PHASES.filter(p => p !== 'attesa');
+  protected readonly phases: readonly TurnPhase[] = TURN_PHASES.filter((p) => p !== 'attesa');
   protected readonly turnLabel = computed(() =>
     this.i18n.t('phaseTracker.turnLabel', { number: this.turnNumber() }),
   );

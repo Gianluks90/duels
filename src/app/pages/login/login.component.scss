@@ -1,38 +1,271 @@
-.login {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+// body ha overflow: hidden (app a schermo intero): la landing scorre da sé.
+.landing {
   height: 100dvh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
 
-  &__panel {
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+
+  // Sempre presente per il selettore lingua; logo e accesso compaiono solo dopo l'hero.
+  &__bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-5);
+    border-bottom: 1px solid transparent;
+    transition:
+      background var(--transition),
+      border-color var(--transition),
+      backdrop-filter var(--transition);
+
+    &--shown {
+      background: var(--bg-panel);
+      border-bottom-color: var(--border-subtle);
+      backdrop-filter: blur(16px) saturate(1.2);
+    }
+  }
+
+  &__logo,
+  &__bar-signin {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 250ms ease,
+      visibility 250ms;
+  }
+
+  &__bar--shown &__logo,
+  &__bar--shown &__bar-signin {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  &__bar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+
+  &__bar-signin {
+    padding: var(--sp-1) var(--sp-4);
+  }
+
+  &__logo {
+    font-size: 1.6rem;
+  }
+
+  &__lang {
+    display: flex;
+    gap: var(--sp-1);
+  }
+
+  &__lang-btn {
+    padding: var(--sp-1) var(--sp-2);
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    border-radius: 3px;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      color: var(--text-heading);
+      border-color: var(--border-gold);
+    }
+  }
+
+  &__hero {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--sp-5);
-    padding: var(--sp-7) var(--sp-6);
-    min-width: 320px;
+    justify-content: center;
+    gap: var(--sp-4);
+    position: relative;
+    min-height: 100dvh;
+    margin-top: -56px;
+    padding: var(--sp-5);
+    text-align: center;
   }
 
+  // Titolo grande con riflesso lucido, come le carte: l'oro è lo sfondo ritagliato nel testo e una
+  // banda chiara lo attraversa a intervalli. L'ombra resta fuori dal ritaglio (filter, non text-shadow).
   &__title {
-    font-size: clamp(4.5rem, 12vw, 7rem);
-    line-height: 1;
+    font-size: clamp(6rem, 24vw, 13rem);
+    line-height: 0.95;
+    background:
+      linear-gradient(115deg, transparent 38%, rgba(255, 252, 240, 0.9) 50%, transparent 62%) 150%
+        0 / 250% 100% no-repeat,
+      linear-gradient(160deg, #f5d980 0%, #d4a847 25%, #f0c84a 55%, #a07020 80%, #d4a847 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6));
+    animation: landing-shine 6s ease-in-out 1s infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
+  // Chiaro e ombreggiato per staccarsi da qualunque sfondo, anche quelli chiari.
   &__subtitle {
-    letter-spacing: 0.2em;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
     text-transform: uppercase;
-    font-size: 0.7rem;
+    color: var(--text-primary);
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.9),
+      0 0 14px rgba(0, 0, 0, 0.8);
+  }
+
+  &__lead {
+    max-width: 560px;
+    margin: 0;
+    font-size: 1.05rem;
+    text-align: center;
+  }
+
+  // Chevron animato in fondo all'hero: invita a scorrere.
+  &__chevron {
+    position: absolute;
+    bottom: var(--sp-5);
+    left: 50%;
+    padding: var(--sp-3);
+    translate: -50% 0;
+    color: var(--text-heading);
+
+    span {
+      display: block;
+      width: 18px;
+      height: 18px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      animation: landing-bounce 1.6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      span {
+        animation: none;
+      }
+    }
+  }
+
+  // Box di sfondo di ogni sezione.
+  &__box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-4);
+    width: 100%;
+    padding: var(--sp-5);
+
+    &--cta {
+      text-align: center;
+    }
+  }
+
+  &__section {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--sp-5);
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  &__hint {
+    margin: 0;
+    text-align: center;
+  }
+
+  &__tracker {
+    width: 100%;
+  }
+
+  &__features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--sp-4);
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__feature {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-5);
+  }
+
+  &__feature-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--text-heading);
+    mask: var(--icon) center / contain no-repeat;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+  }
+
+  &__feature-title,
+  &__feature-text {
+    margin: 0;
+  }
+
+  &__cta-title {
+    margin: 0;
+    font-size: 2.4rem;
+  }
+
+  &__signin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
   }
 
   &__btn {
-    width: 100%;
-    padding: var(--sp-3) var(--sp-5);
-    font-size: 0.8rem;
+    min-width: 200px;
+    padding: var(--sp-2) var(--sp-5);
   }
 
   &__error {
+    margin: 0;
     color: var(--ui-red);
     font-size: 0.75rem;
-    text-align: center;
+  }
+}
+
+@keyframes landing-shine {
+  0%,
+  55% {
+    background-position:
+      150% 0,
+      0 0;
+  }
+  100% {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+}
+
+@keyframes landing-bounce {
+  50% {
+    translate: 0 8px;
   }
 }

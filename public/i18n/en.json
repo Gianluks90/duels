@@ -299,6 +299,67 @@
     "error": "Sign in failed. Please try again."
   },
 
+  "landing": {
+    "lead": "Duels is a card game for two players: combine elements, craft spells and bring your opponent's Health Points down to zero.",
+    "discover": "Discover the game",
+    "language": "Language",
+    "elements": {
+      "title": "Ten elements, one rule: combine",
+      "hint": "Select a card to see its value and how to get it.",
+      "mana": "{value} mana",
+      "tier": {
+        "base": "Base element",
+        "advanced": "Advanced element",
+        "superior": "Powerful element"
+      },
+      "source": "Drawn from the common deck during the Gathering phase.",
+      "recipe": "Obtained by combining",
+      "note": {
+        "base": "Its opposite is {opposite}: combined, they produce an Arcane Residue.",
+        "thunder": "Thunder spells can ignore the target's shields.",
+        "ice": "Ice spells can freeze the target, filling their deck with useless cards.",
+        "lava": "Lava spells can consume cards and create shields.",
+        "poison": "Poison spells deal damage over time.",
+        "superior": "The highest mana value: obtained only in the Arcane Source."
+      }
+    },
+    "turn": {
+      "title": "A turn in six phases",
+      "hint": "Every turn follows the same order, from preparation to the new hand at the end."
+    },
+    "features": {
+      "title": "What you'll find in Duels",
+      "duel": {
+        "title": "1 vs 1 duels",
+        "text": "Turn-based matches against another player: you start with 20 Health Points and the player with at least 1 left wins."
+      },
+      "wand": {
+        "title": "Magic wand",
+        "text": "Tip, shaft and handle: keep an element between turns and set elements to gain resistances and mana bonuses."
+      },
+      "spells": {
+        "title": "Grimoire",
+        "text": "Spells are crafted from the elements in their formula and cast by paying their mana cost. The grimoire is always at hand."
+      },
+      "special": {
+        "title": "Special mana",
+        "text": "Prismatic, vital and chaotic: modifiers tied to the card that empower the spell paid with that mana."
+      },
+      "collection": {
+        "title": "Collection and objectives",
+        "text": "Complete objectives to unlock card backs, backgrounds, titles and emotes to equip."
+      },
+      "friends": {
+        "title": "Friends and emotes",
+        "text": "Add friends, challenge them and communicate during the duel with emotes."
+      }
+    },
+    "cta": {
+      "title": "Ready to duel?",
+      "text": "Sign in with Google to begin. The full rulebook is available inside the app."
+    }
+  },
+
   "setup": {
     "handle": {
       "title": "Handle",

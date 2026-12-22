@@ -302,6 +302,67 @@
     "error": "Accesso non riuscito. Riprova."
   },
 
+  "landing": {
+    "lead": "Duels è un gioco di carte per due giocatori: combina gli elementi, crea incantesimi e porta a zero i Punti Salute dell'avversario.",
+    "discover": "Scopri il gioco",
+    "language": "Lingua",
+    "elements": {
+      "title": "Dieci elementi, un'unica regola: combinare",
+      "hint": "Seleziona una carta per vederne il valore e come si ottiene.",
+      "mana": "{value} mana",
+      "tier": {
+        "base": "Elemento base",
+        "advanced": "Elemento avanzato",
+        "superior": "Elemento potente"
+      },
+      "source": "Si pesca dal mazzo comune, nella fase di Raccolta.",
+      "recipe": "Si ottiene combinando",
+      "note": {
+        "base": "L'opposto è {opposite}: combinati producono un Residuo Arcano.",
+        "thunder": "Gli incantesimi di Tuono possono ignorare gli scudi del bersaglio.",
+        "ice": "Gli incantesimi di Ghiaccio possono congelare il bersaglio, riempiendo il suo mazzo di carte inutili.",
+        "lava": "Gli incantesimi di Lava possono consumare carte e creare scudi.",
+        "poison": "Gli incantesimi di Veleno infliggono danni nel tempo.",
+        "superior": "Il valore più alto in mana: si ottiene solo nella Fonte Arcana."
+      }
+    },
+    "turn": {
+      "title": "Un turno in sei fasi",
+      "hint": "Ogni turno segue sempre lo stesso ordine, dalla preparazione alla mano nuova di fine turno."
+    },
+    "features": {
+      "title": "Cosa trovi in Duels",
+      "duel": {
+        "title": "Duelli 1 contro 1",
+        "text": "Partite a turni contro un altro giocatore: si parte con 20 Punti Salute e vince chi ne ha ancora almeno 1."
+      },
+      "wand": {
+        "title": "Bacchetta magica",
+        "text": "Punta, asta e manico: conservi un elemento tra un turno e l'altro e incastoni elementi per ottenere resistenze e bonus al mana."
+      },
+      "spells": {
+        "title": "Grimorio",
+        "text": "Gli incantesimi si creano con gli elementi della loro formula e si lanciano pagandone il costo in mana. Il grimorio è sempre consultabile."
+      },
+      "special": {
+        "title": "Mana speciale",
+        "text": "Prismatico, vitale e caotico: modificatori legati alla carta che potenziano l'incantesimo che paga con quel mana."
+      },
+      "collection": {
+        "title": "Collezione e obiettivi",
+        "text": "Completa gli obiettivi per sbloccare dorsi, sfondi, titoli ed emote da equipaggiare."
+      },
+      "friends": {
+        "title": "Amici ed emote",
+        "text": "Aggiungi amici, sfidali e comunica durante il duello con le emote."
+      }
+    },
+    "cta": {
+      "title": "Pronto a duellare?",
+      "text": "Accedi con Google per iniziare. Il regolamento completo è consultabile dentro l'app."
+    }
+  },
+
   "setup": {
     "handle": {
       "title": "Manico",

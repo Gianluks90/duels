@@ -1,0 +1,113 @@
+.showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+
+  // Da tablet in su: carte (5 per riga) a sinistra, dettaglio a destra — così la vetrina sta in
+  // una schermata sola.
+  @media (min-width: 900px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-6);
+  }
+
+  &__cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    // 5 carte da 92px + 4 gap: due righe pulite su desktop, a capo libero su schermi stretti.
+    max-width: calc(5 * 92px + 4 * var(--sp-3));
+    gap: var(--sp-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__pick {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      transform var(--transition),
+      filter var(--transition);
+    filter: saturate(0.75) brightness(0.85);
+
+    &:hover,
+    &--active {
+      filter: none;
+    }
+
+    &--active {
+      transform: translateY(-6px);
+    }
+  }
+
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    width: 100%;
+    max-width: 420px;
+    min-height: 180px;
+    padding: var(--sp-4);
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+
+  &__name {
+    margin: 0 var(--sp-2) 0 0;
+  }
+
+  &__badge {
+    padding: 1px var(--sp-2);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    border-radius: 3px;
+
+    &--mana {
+      color: var(--text-heading);
+      border-color: var(--border-gold);
+    }
+  }
+
+  &__note {
+    margin: 0;
+  }
+
+  &__recipe {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+
+  &__ingredients {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__ingredient {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    font-size: 0.75rem;
+  }
+}

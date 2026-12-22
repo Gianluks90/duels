@@ -1,18 +1,116 @@
-<div class="login">
-  <div class="login__panel panel panel--raised">
-    <h1 class="t-display login__title">Duels</h1>
-    <p class="t-muted login__subtitle">{{ 'login.subtitle' | translate }}</p>
+<div class="landing">
+  <header class="landing__bar" [class.landing__bar--shown]="!heroVisible()">
+    <span class="t-display landing__logo">Duels</span>
+    <div class="landing__bar-actions">
+      <div class="landing__lang" role="group" [attr.aria-label]="'landing.language' | translate">
+        @for (code of languages; track code) {
+          <button
+            type="button"
+            class="landing__lang-btn"
+            [attr.aria-pressed]="language() === code"
+            [attr.lang]="code"
+            (click)="setLanguage(code)"
+          >
+            {{ code }}
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn btn--secondary landing__bar-signin"
+        [disabled]="loading()"
+        [attr.tabindex]="heroVisible() ? -1 : null"
+        (click)="signIn()"
+      >
+        {{ (loading() ? 'login.signingIn' : 'login.signIn') | translate }}
+      </button>
+    </div>
+  </header>
 
-    <button
-      class="btn btn--primary login__btn"
-      [disabled]="loading()"
-      (click)="signIn()"
-    >
+  <main>
+    <section class="landing__hero" appReveal (intersecting)="heroVisible.set($event)">
+      <h1 class="t-display landing__title">Duels</h1>
+      <p class="landing__subtitle">{{ 'login.subtitle' | translate }}</p>
+      <ng-container [ngTemplateOutlet]="signInBlock" />
+      <a
+        class="landing__chevron"
+        href="#elementi"
+        [attr.aria-label]="'landing.discover' | translate"
+      >
+        <span aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <section class="landing__section" id="elementi" aria-labelledby="landing-elements">
+      <div class="landing__box panel" appReveal>
+        <p class="landing__lead">{{ 'landing.lead' | translate }}</p>
+        <h2 class="t-heading landing__heading" id="landing-elements">
+          {{ 'landing.elements.title' | translate }}
+        </h2>
+        <p class="t-muted landing__hint">{{ 'landing.elements.hint' | translate }}</p>
+        <app-element-showcase />
+      </div>
+    </section>
+
+    <section class="landing__section" aria-labelledby="landing-turn">
+      <div class="landing__box panel" appReveal>
+        <h2 class="t-heading landing__heading" id="landing-turn">
+          {{ 'landing.turn.title' | translate }}
+        </h2>
+        <p class="t-muted landing__hint">{{ 'landing.turn.hint' | translate }}</p>
+        <app-phase-tracker
+          class="landing__tracker"
+          [turnNumber]="1"
+          [phase]="phase()"
+          [showAdvance]="false"
+        />
+      </div>
+    </section>
+
+    <section class="landing__section" aria-labelledby="landing-features">
+      <div class="landing__box panel" appReveal>
+        <h2 class="t-heading landing__heading" id="landing-features">
+          {{ 'landing.features.title' | translate }}
+        </h2>
+        <ul class="landing__features">
+          @for (feature of features; track feature.key) {
+            <li class="landing__feature panel panel--raised">
+              <span
+                class="landing__feature-icon"
+                aria-hidden="true"
+                [style.--icon]="'url(' + feature.icon + ')'"
+              ></span>
+              <h3 class="t-heading landing__feature-title">
+                {{ 'landing.features.' + feature.key + '.title' | translate }}
+              </h3>
+              <p class="landing__feature-text">
+                {{ 'landing.features.' + feature.key + '.text' | translate }}
+              </p>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="landing__section" aria-labelledby="landing-cta">
+      <div class="landing__box landing__box--cta panel panel--raised" appReveal>
+        <h2 class="t-display landing__cta-title" id="landing-cta">
+          {{ 'landing.cta.title' | translate }}
+        </h2>
+        <p class="t-muted">{{ 'landing.cta.text' | translate }}</p>
+        <ng-container [ngTemplateOutlet]="signInBlock" />
+      </div>
+    </section>
+  </main>
+</div>
+
+<ng-template #signInBlock>
+  <div class="landing__signin">
+    <button class="btn btn--secondary landing__btn" [disabled]="loading()" (click)="signIn()">
       {{ (loading() ? 'login.signingIn' : 'login.signIn') | translate }}
     </button>
-
     @if (error()) {
-      <p class="login__error">{{ error() }}</p>
+      <p class="landing__error" role="alert">{{ error() }}</p>
     }
   </div>
-</div>
+</ng-template>
