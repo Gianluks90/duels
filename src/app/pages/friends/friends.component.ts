@@ -38,7 +38,7 @@ export class FriendsComponent {
   private readonly router = inject(Router);
   protected readonly i18n = inject(TranslationService);
 
-  protected readonly removeIcon = '/icons/person_remove_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly removeIcon = '/icons/lucide/user-minus.svg';
 
   protected readonly myUid = computed(() => this.auth.user()?.uid ?? '');
   /** Stesso dominio della room code (home.component.ts, copyCode) — un link che, aperto già loggati,

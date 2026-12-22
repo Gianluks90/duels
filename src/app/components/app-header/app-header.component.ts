@@ -45,11 +45,11 @@ export class AppHeaderComponent {
    * desktop in tutta l'app, non solo sulla Home. */
   protected readonly isCompact = computed(() => this.boardLayout.tier() !== 'desktop');
 
-  protected readonly menuIcon = '/icons/menu_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-  protected readonly grimoireIcon = '/icons/book_2_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly menuIcon = '/icons/lucide/menu.svg';
+  protected readonly grimoireIcon = '/icons/lucide/book-open.svg';
   protected readonly rulebookIcon =
-    '/icons/question_mark_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-  protected readonly gearIcon = '/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+    '/icons/lucide/circle-question-mark.svg';
+  protected readonly gearIcon = '/icons/lucide/settings.svg';
 
   protected readonly navMenuItems = computed<ActionMenuItem[]>(() => [
     { label: this.i18n.t('home.homeNav'), action: () => this.goHome() },

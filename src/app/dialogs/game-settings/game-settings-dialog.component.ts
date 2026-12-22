@@ -24,7 +24,7 @@ export class GameSettingsDialogComponent {
   private readonly gameEngine = inject(GameEngineService);
   private readonly audio = inject(AudioService);
 
-  protected readonly closeIcon = '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly closeIcon = '/icons/lucide/x.svg';
   protected readonly confirmSurrender = signal(false);
   protected readonly surrendering = signal(false);
   protected readonly musicEnabled = this.audio.musicEnabled;

@@ -258,21 +258,21 @@ export class BoardComponent implements OnInit {
   protected readonly fonteCardWidth = FONTE_CARD_WIDTH;
   protected readonly fonteGroupGap = FONTE_GROUP_GAP;
 
-  protected readonly grimoireIcon = '/icons/book_2_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly grimoireIcon = '/icons/lucide/book-open.svg';
   protected readonly rulebookIcon =
-    '/icons/question_mark_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-  protected readonly gameLogIcon = '/icons/list_alt_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-  protected readonly settingsIcon = '/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+    '/icons/lucide/circle-question-mark.svg';
+  protected readonly gameLogIcon = '/icons/lucide/list.svg';
+  protected readonly settingsIcon = '/icons/lucide/settings.svg';
   /** Stessa icona teschio usata da player-hud.component per il livello di Avvelenamento (2.3.4) — riusata nel layout compatto, che non passa per PlayerHudComponent. */
   protected readonly poisonIcon = elementIconPath('poison');
   /** Lancia emote/mute avversario (Qualità della vita) — layout compatto, stesse icone usate da
    * PlayerHudComponent (che il layout compatto non passa per). */
   protected readonly emoteLauncherIcon =
-    '/icons/chat_bubble_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg';
+    '/icons/lucide/message-circle.svg';
   /** Mostrata quando l'avversario NON è silenziato (click = silenzia). */
-  protected readonly volumeOnIcon = '/icons/volume_up_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly volumeOnIcon = '/icons/lucide/volume-2.svg';
   /** Mostrata quando l'avversario È GIÀ silenziato (click = desilenzia). */
-  protected readonly volumeOffIcon = '/icons/volume_off_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly volumeOffIcon = '/icons/lucide/volume-x.svg';
 
   protected readonly gameId = signal<string>('');
   /** true mentre il pulsante lanciatore deve restare disabilitato (Qualità della vita, anti-spam) —

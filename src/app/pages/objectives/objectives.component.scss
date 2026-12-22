@@ -108,7 +108,7 @@
     flex-shrink: 0;
     padding: var(--sp-3);
     border-top: 1px solid var(--border-subtle);
-    color: var(--accent-hover);
+    color: var(--ui-red);
     font-size: 0.75rem;
     line-height: 1.4;
   }
@@ -117,12 +117,12 @@
     width: 20px;
     height: 20px;
     flex-shrink: 0;
-    background-color: var(--accent-hover);
-    mask-image: url('/icons/warning_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    background-color: var(--ui-red);
+    mask-image: url('/icons/lucide/triangle-alert.svg');
     mask-size: contain;
     mask-repeat: no-repeat;
     mask-position: center;
-    -webkit-mask-image: url('/icons/warning_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    -webkit-mask-image: url('/icons/lucide/triangle-alert.svg');
     -webkit-mask-size: contain;
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-position: center;

@@ -24,9 +24,9 @@ export interface Card {
 }
 
 const SPECIAL_MANA_ICONS: Record<SpecialMana, string> = {
-  prismatic: '/icons/diamond_shine_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
-  vital: '/icons/favorite_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg',
-  chaotic: '/icons/explosion_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  prismatic: '/icons/lucide/gem.svg',
+  vital: '/icons/lucide/heart.svg',
+  chaotic: '/icons/lucide/target.svg',
 };
 
 export function specialManaIconPath(type: SpecialMana): string {
@@ -34,4 +34,4 @@ export function specialManaIconPath(type: SpecialMana): string {
 }
 
 /** Icona del gettone "rivelata" (Card.revealedToOpponent) — un solo variante, a differenza di SPECIAL_MANA_ICONS non serve una mappa per tipo. */
-export const REVEALED_ICON = '/icons/visibility_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+export const REVEALED_ICON = '/icons/lucide/eye.svg';

@@ -80,9 +80,9 @@
 }
 
 .tracker__step--active .tracker__step-dot {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  box-shadow: 0 0 6px rgba(176, 24, 24, 0.6);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(220, 195, 138, 0.6);
   animation: tracker-pulse 2s ease-in-out infinite;
 }
 
@@ -150,11 +150,11 @@
   0%, 100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(176, 24, 24, 0.6);
+    box-shadow: 0 0 0 0 rgba(220, 195, 138, 0.6);
   }
   50% {
     opacity: 0.7;
     transform: scale(1.25);
-    box-shadow: 0 0 0 5px rgba(176, 24, 24, 0);
+    box-shadow: 0 0 0 5px rgba(240, 112, 106, 0);
   }
 }

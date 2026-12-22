@@ -4,6 +4,7 @@ import {
   input,
   computed,
   inject,
+  ElementRef,
   signal,
   effect,
 } from '@angular/core';
@@ -15,6 +16,7 @@ import type { CardBackSkin } from '../../models/player.model';
 import { specialManaIconPath, REVEALED_ICON } from '../../models/card.model';
 import { SPELL_CATALOG } from '../../data/spells';
 import { TranslationService } from '../../services/translation.service';
+import { CardTilt } from './card-tilt';
 
 /** Metà della durata di @keyframes card-flip (card.component.scss) — il volto mostrato si scambia esattamente qui, nell'istante invisibile a larghezza zero. */
 const CARD_FLIP_HALF_MS = 150;
@@ -148,6 +150,7 @@ const CARD_FLIP_HALF_MS = 150;
     } @else {
       <img class="card__art card__art--back" [ngSrc]="backSrc()" alt="" fill />
     }
+    <span class="card__sheen" aria-hidden="true"></span>
   `,
   styleUrl: './card.component.scss',
   host: {
@@ -157,10 +160,14 @@ const CARD_FLIP_HALF_MS = 150;
     '[class.card--header-bottom]': "headerAlign() === 'bottom'",
     '[class.card--flipping]': 'flipping()',
     '(animationend)': 'flipping.set(false)',
+    '(pointermove)': 'tilt.move($event)',
+    '(pointerleave)': 'tilt.reset()',
+    '(pointercancel)': 'tilt.reset()',
   },
 })
 export class CardComponent {
   private readonly i18n = inject(TranslationService);
+  protected readonly tilt = new CardTilt(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 
   readonly element = input.required<Element>();
   /** Card width in px. Height derives from the 2:3 portrait ratio. */
@@ -193,7 +200,7 @@ export class CardComponent {
   readonly cardBack = input<CardBackSkin>('dark');
 
   /** Placeholder temporaneo per tutte le carte incantesimo — nessuna arte dedicata per singola Spell ancora. */
-  protected readonly spellIcon = '/icons/wand_stars_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly spellIcon = '/icons/lucide/wand-sparkles.svg';
   protected readonly revealedIconUrl = `url(${REVEALED_ICON})`;
 
   /** Cosa mostra davvero il template in questo istante — resta indietro rispetto a revealed() finché il flip non raggiunge il suo punto invisibile (larghezza zero), cosicché lo scambio di volto non si veda. Inizializzato al default dell'input (true): i field initializer girano nel costruttore, PRIMA che Angular applichi il binding reale di revealed() (che arriva solo nel primo giro di change detection successivo) — se il chiamante monta la carta già con revealed=false, questo valore iniziale è quindi sbagliato finché il primo effect() sotto non lo corregge. */

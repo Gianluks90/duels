@@ -73,7 +73,7 @@ export class GrimoireDialogComponent {
   private readonly pinnedSpells = inject(PinnedSpellsService);
   protected readonly i18n = inject(TranslationService);
 
-  protected readonly closeIcon = '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly closeIcon = '/icons/lucide/x.svg';
   protected readonly elementIconPath = elementIconPath;
   protected readonly filterElements = FILTER_ELEMENTS;
   /** true solo quando il Grimorio è aperto da dentro una partita (vedi GrimoireDialogData) — il pin è

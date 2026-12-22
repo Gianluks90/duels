@@ -161,13 +161,13 @@ export class CollectionTileComponent {
   readonly activeLabel = input('');
   readonly select = output<void>();
 
-  protected readonly lockIconUrl = "url('/icons/lock_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg')";
+  protected readonly lockIconUrl = "url('/icons/lucide/lock.svg')";
   protected readonly activeIconUrl =
-    "url('/icons/check_circle_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg')";
+    "url('/icons/lucide/circle-check.svg')";
   protected readonly radioIconUrl = computed(() =>
     this.selected()
       ? this.activeIconUrl
-      : "url('/icons/circle_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg')",
+      : "url('/icons/lucide/circle.svg')",
   );
 
   protected activate(): void {

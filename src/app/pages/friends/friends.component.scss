@@ -97,7 +97,7 @@
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--accent-hover);
+    color: var(--text-heading);
   }
 
   &__hint {
@@ -137,7 +137,7 @@
 
   &__error {
     font-size: 0.75rem;
-    color: var(--accent-hover);
+    color: var(--ui-red);
   }
 
   &__success {
@@ -198,7 +198,7 @@
     font-family: var(--font-ui);
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--ui-night);
     text-transform: uppercase;
 
     img {
@@ -224,7 +224,7 @@
     padding: 1px 5px;
 
     &--declined {
-      color: #d02f2f;
+      color: var(--ui-red);
       background: rgba(208, 47, 47, 0.12);
       border-color: rgba(208, 47, 47, 0.4);
     }
@@ -277,7 +277,7 @@
     font-family: var(--font-ui);
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--ui-night);
     text-transform: uppercase;
 
     img {

@@ -34,7 +34,7 @@ export class RulebookDialogComponent implements OnInit {
   private readonly boardLayout = inject(BoardLayoutService);
   private readonly auth = inject(AuthService);
 
-  protected readonly closeIcon = '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly closeIcon = '/icons/lucide/x.svg';
 
   /** Sotto i 1024px (stessa soglia usata da BoardLayoutService per il layout compatto della board) la
    * navigazione a due colonne (nav a sinistra + contenuto a destra) non ha più spazio per stare

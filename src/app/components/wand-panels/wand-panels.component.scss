@@ -66,13 +66,13 @@
   // Evidenziazione combo: oro se completabile subito, blu se ne fa parte ma non basta ancora.
   &--gold {
     box-shadow:
-      0 0 0 3px #d4a847,
+      0 0 0 3px var(--ui-gold),
       0 0 18px 4px rgba(212, 168, 71, 0.7);
   }
 
   &--blue {
     box-shadow:
-      0 0 0 3px #2f7fd0,
+      0 0 0 3px var(--ui-blue),
       0 0 18px 4px rgba(47, 127, 208, 0.6);
   }
 

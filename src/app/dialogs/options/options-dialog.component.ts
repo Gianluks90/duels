@@ -20,7 +20,7 @@ export class OptionsDialogComponent {
   private readonly audio = inject(AudioService);
   protected readonly i18n = inject(TranslationService);
 
-  protected readonly closeIcon = '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly closeIcon = '/icons/lucide/x.svg';
   protected readonly isDebugUser = this.auth.isDebugUser;
 
   protected readonly languages = SUPPORTED_LANGUAGES;

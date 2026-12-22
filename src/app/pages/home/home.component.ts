@@ -103,7 +103,7 @@ export class HomeComponent implements OnInit {
 
   protected readonly isDebugUser = this.auth.isDebugUser;
 
-  protected readonly cancelIcon = '/icons/delete_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg';
+  protected readonly cancelIcon = '/icons/lucide/trash-2.svg';
   /** 2 carte per ciascuno dei 10 elementi (20 totali) — con solo 10 restavano troppi vuoti visibili
    * sullo sfondo. La seconda copia di ogni elemento ripesca la posizione finché non è a
    * MIN_SAME_ELEMENT_DISTANCE dalla prima (randomPointAwayFrom) — solo questo vincolo, nessuno tra

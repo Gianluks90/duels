@@ -46,7 +46,7 @@ export class CastSpellDialogComponent {
   private readonly data = inject<CastSpellDialogData>(DIALOG_DATA);
   protected readonly i18n = inject(TranslationService);
 
-  protected readonly closeIcon = '/icons/close_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly closeIcon = '/icons/lucide/x.svg';
   protected readonly payableHand = this.data.payableHand;
   protected readonly tipCardId = this.data.tipCardId;
 

@@ -137,13 +137,13 @@
   }
 
   &--prismatic {
-    color: #d4a847;
+    color: var(--ui-gold);
   }
   &--vital {
-    color: #4caf50;
+    color: var(--ui-green);
   }
   &--chaotic {
-    color: #d02f2f;
+    color: var(--ui-red);
   }
   &--revealed {
     color: #9aa0a6;

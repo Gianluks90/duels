@@ -84,7 +84,7 @@
   top: 0;
   bottom: 0;
   right: 0;
-  background: linear-gradient(180deg, #ff5a4a 0%, #d8281c 32%, #8b1010 68%, #5c0808 100%);
+  background: var(--ui-red);
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.4),
     inset 0 -3px 5px rgba(0, 0, 0, 0.55);
@@ -92,7 +92,7 @@
 
   // Avvelenamento (2.3.4): stesso rosso → verde malato di .hud__hp-fill--poisoned.
   &--poisoned {
-    background: linear-gradient(180deg, #b6d94f 0%, #7a9a2e 32%, #4a5c18 68%, #2e3a10 100%);
+    background: var(--ui-green);
   }
 }
 
@@ -114,7 +114,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  background: linear-gradient(180deg, #eef0f2 0%, #b4bac2 40%, #6b7078 100%);
+  background: var(--ui-blue);
   box-shadow:
     inset 0 2px 2px rgba(255, 255, 255, 0.4),
     inset 0 -3px 5px rgba(0, 0, 0, 0.55);
@@ -226,8 +226,8 @@
   // si allarga per contenerla invece di andare a capo.
   white-space: nowrap;
   padding: var(--sp-2) var(--sp-4);
-  background: #faf3e0;
-  color: #2b2620;
+  background: var(--ui-ink);
+  color: var(--ui-night);
   border-radius: 20px;
   // Cinzel (--font-ui) è poco leggibile per una frase intera — v. il commento su
   // .hud__emote-bubble in player-hud.component.scss per il perché di --font-body (Lora) invece.
@@ -257,7 +257,7 @@
     bottom: -13px;
     width: 20px;
     height: 20px;
-    background-color: #faf3e0;
+    background-color: var(--ui-ink);
     mask: url('/icons/emote_bubble_tail.svg') left bottom / contain no-repeat;
     -webkit-mask: url('/icons/emote_bubble_tail.svg') left bottom / contain no-repeat;
   }
@@ -294,7 +294,7 @@
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--ui-night);
   object-fit: cover;
 }
 
@@ -539,9 +539,9 @@
   height: 14px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--accent-hover);
-  border: 2px solid var(--accent-hover);
-  box-shadow: 0 0 6px rgba(176, 24, 24, 0.6);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 6px rgba(220, 195, 138, 0.6);
   animation: board-compact-phase-pulse 2s ease-in-out infinite;
 }
 

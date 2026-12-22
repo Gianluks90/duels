@@ -133,17 +133,6 @@
     h1 {
       font-family: var(--font-display);
       font-size: 1.8rem;
-      background: linear-gradient(
-        160deg,
-        #f5d980 0%,
-        #d4a847 25%,
-        #f0c84a 55%,
-        #a07020 80%,
-        #d4a847 100%
-      );
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       margin-bottom: var(--sp-4);
       line-height: 1.1;
     }
@@ -274,15 +263,15 @@
       -webkit-mask-position: center;
 
       &--gold {
-        color: #d4a847;
+        color: var(--ui-gold);
       }
 
       &--green {
-        color: #4caf50;
+        color: var(--ui-green);
       }
 
       &--red {
-        color: #d02f2f;
+        color: var(--ui-red);
       }
 
       &--gray {
@@ -302,9 +291,10 @@
     .rb-mana-digit {
       display: inline-block;
       width: 22px;
-      font-family: var(--font-ui);
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 1.2rem;
+      font-family: var(--font-digits);
+      font-weight: 800;
+      font-variant-numeric: lining-nums;
       line-height: 22px;
       text-align: center;
       vertical-align: middle;

@@ -42,14 +42,14 @@
     border: 1px solid var(--border-subtle);
 
     &--danger {
-      border-color: rgba(139, 16, 16, 0.4);
-      background: rgba(139, 16, 16, 0.05);
+      border-color: rgba(240, 112, 106, 0.4);
+      background: rgba(240, 112, 106, 0.05);
     }
   }
 
   &__section-title {
     font-size: 0.7rem;
-    color: var(--accent-hover);
+    color: var(--text-heading);
   }
 
   // ── Profile info ─────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@
     font-family: var(--font-ui);
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--ui-night);
     text-transform: uppercase;
 
     img {
@@ -177,7 +177,7 @@
 
   &__error {
     font-size: 0.75rem;
-    color: var(--accent-hover);
+    color: var(--ui-red);
   }
 
   &__confirm-actions {

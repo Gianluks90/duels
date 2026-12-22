@@ -81,12 +81,12 @@ export class ProfileComponent implements OnInit {
   private readonly overlay = inject(Overlay);
   protected readonly i18n = inject(TranslationService);
 
-  protected readonly gearIcon = '/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
-  protected readonly addFriendIcon = '/icons/person_add_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg';
+  protected readonly gearIcon = '/icons/lucide/settings.svg';
+  protected readonly addFriendIcon = '/icons/lucide/user-plus.svg';
   /** Mascherata e tinta oro in CSS (stesso schema di IconButtonComponent.icon-btn__icon, v.
    * profile.component.scss) invece che un `<img>` — l'SVG sorgente è grigio chiaro fisso
    * (E3E3E3), qui deve invece comparire dello stesso colore del testo accanto. */
-  protected readonly friendsIcon = '/icons/group_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg';
+  protected readonly friendsIcon = '/icons/lucide/users.svg';
 
   private readonly viewedUid = signal('');
   private readonly fetchedProfile = signal<UserProfile | null>(null);

@@ -64,7 +64,7 @@
     // blu invece di oro — carte pagamento e carta bersaglio sono scelte concettualmente diverse
     // (una lascia la mano, l'altra ci resta), il colore le distingue a colpo d'occhio.
     &--selected.cast-spell-dialog__hand-item--target {
-      outline-color: #2f7fd0;
+      outline-color: var(--ui-blue);
       background: rgba(47, 127, 208, 0.18);
     }
   }

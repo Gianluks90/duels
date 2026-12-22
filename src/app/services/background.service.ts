@@ -2,6 +2,9 @@ import { Injectable, inject, signal, computed, effect } from '@angular/core';
 import { AuthService } from './auth.service';
 import { DEFAULT_BACKGROUND_ID } from '../models/user.model';
 
+/** Sfondi chiari: il vetro diventa più coprente perché il testo resti leggibile. */
+const LIGHT_BACKGROUNDS = new Set(['light-wood', 'golden-fabric', 'founder', 'amber']);
+
 export interface BackgroundOption {
   id: string;
   file: string;
@@ -49,6 +52,12 @@ export class BackgroundService {
       if (option) {
         document.body.style.setProperty('--app-background', `url('${option.file}')`);
       }
+    });
+
+    effect(() => {
+      const root = document.documentElement.style;
+      if (LIGHT_BACKGROUNDS.has(this.current())) root.setProperty('--glass-tint', '0.8');
+      else root.removeProperty('--glass-tint');
     });
 
     effect(() => {

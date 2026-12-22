@@ -156,7 +156,7 @@
       font-family: var(--font-ui);
       font-size: 1.3rem;
       font-weight: 700;
-      color: var(--text-primary);
+      color: var(--ui-night);
       text-transform: uppercase;
     }
   }
@@ -222,11 +222,11 @@
     height: 18px;
     flex-shrink: 0;
     background-color: currentColor;
-    mask-image: url('/icons/person_add_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    mask-image: url('/icons/lucide/user-plus.svg');
     mask-size: contain;
     mask-repeat: no-repeat;
     mask-position: center;
-    -webkit-mask-image: url('/icons/person_add_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    -webkit-mask-image: url('/icons/lucide/user-plus.svg');
     -webkit-mask-size: contain;
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-position: center;
@@ -297,7 +297,7 @@
     justify-content: center;
     gap: var(--sp-3);
     flex: 1;
-    color: var(--accent-hover);
+    color: var(--ui-red);
     text-align: center;
 
     p {
@@ -314,12 +314,12 @@
     width: 28px;
     height: 28px;
     flex-shrink: 0;
-    background-color: var(--accent-hover);
-    mask-image: url('/icons/warning_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    background-color: var(--ui-red);
+    mask-image: url('/icons/lucide/triangle-alert.svg');
     mask-size: contain;
     mask-repeat: no-repeat;
     mask-position: center;
-    -webkit-mask-image: url('/icons/warning_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
+    -webkit-mask-image: url('/icons/lucide/triangle-alert.svg');
     -webkit-mask-size: contain;
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-position: center;

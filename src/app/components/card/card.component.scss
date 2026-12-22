@@ -10,7 +10,40 @@
   border: 3px solid #212121;
   // Drop shadow so overlapping cards (e.g. fanned in hand) read as stacked on
   // top of whatever sits behind/below them.
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  // I primi tre gradini sono lo spessore del cartoncino, l'ultimo l'ombra sul tavolo.
+  box-shadow:
+    0 1px 0 #383838,
+    0 2px 0 #242424,
+    0 3px 0 #141414,
+    0 6px 12px rgba(0, 0, 0, 0.45);
+}
+
+// Riflesso satinato: una lama di luce (nessun alone) che scorre con l'inclinazione. All'uscita
+// sfuma da dov'è. Le finiture opaca e lucida arriveranno con le preferenze grafiche.
+.card__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 250, 235, 0.18) 48%,
+      transparent 76%
+    )
+    no-repeat;
+  background-size: 250% 100%;
+  background-position: var(--glint, 50%) 0;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 250, 235, 0.22),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+  transition: opacity 400ms ease;
+}
+
+:host(.card--tilting) .card__sheen {
+  opacity: 1;
 }
 
 // Casts the frame's shadow onto the artwork underneath (a "boxed"/inset look).
@@ -102,13 +135,15 @@
 .card__badge--mana {
   top: 3%;
   left: 3%;
-  font-family: var(--font-ui);
+  font-family: var(--font-digits);
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
   // Variabile invece di un valore fisso: il cerchio del badge scala già con la carta (width: 30%
   // sopra), ma la cifra dentro no — su carte molto più grandi del solito (es. lo sfondo decorativo
   // della Home) resterebbe sproporzionatamente piccola rispetto al cerchio. Il default preserva il
   // comportamento per tutti gli altri usi (mano, board, dialog); il chiamante può sovrascriverla
   // impostando --card-mana-font-size su un antenato, senza bisogno di ::ng-deep.
-  font-size: var(--card-mana-font-size, 0.85rem);
+  font-size: var(--card-mana-font-size, 1.05rem);
   line-height: 1;
   color: #2f7fd0;
   -webkit-text-stroke: 1px #8fd0ff;
@@ -147,13 +182,13 @@
   }
 
   &-prismatic {
-    color: #d4a847;
+    color: var(--ui-gold);
   }
   &-vital {
-    color: #4caf50;
+    color: var(--ui-green);
   }
   &-chaotic {
-    color: #d02f2f;
+    color: var(--ui-red);
   }
 }
 
@@ -258,8 +293,10 @@
 }
 
 .card__header-token--mana {
-  font-family: var(--font-ui);
-  font-size: 0.55rem;
+  font-family: var(--font-digits);
+  font-weight: 800;
+  font-variant-numeric: lining-nums;
+  font-size: 0.7rem;
   line-height: 1;
   color: #2f7fd0;
   -webkit-text-stroke: 0.5px #8fd0ff;
@@ -291,13 +328,13 @@
   }
 
   &-prismatic {
-    color: #d4a847;
+    color: var(--ui-gold);
   }
   &-vital {
-    color: #4caf50;
+    color: var(--ui-green);
   }
   &-chaotic {
-    color: #d02f2f;
+    color: var(--ui-red);
   }
 }
 

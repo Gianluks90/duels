@@ -45,18 +45,18 @@ export function elementImagePath(element: Element): string {
 }
 
 const ELEMENT_ICONS: Record<Element, string> = {
-  fire: '/icons/local_fire_department_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  water: '/icons/water_drop_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  air: '/icons/air_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  earth: '/icons/eco_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  thunder: '/icons/bolt_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  ice: '/icons/mode_cool_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  poison: '/icons/skull_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  lava: '/icons/heat_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  light: '/icons/sunny_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  dark: '/icons/dark_mode_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  residium: '/icons/diamond_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg',
-  mana: '/icons/diamond_shine_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg',
+  fire: '/icons/lucide/flame.svg',
+  water: '/icons/lucide/droplet.svg',
+  air: '/icons/lucide/wind.svg',
+  earth: '/icons/lucide/leaf.svg',
+  thunder: '/icons/lucide/zap.svg',
+  ice: '/icons/lucide/snowflake.svg',
+  poison: '/icons/lucide/skull.svg',
+  lava: '/icons/lucide/volcano.svg',
+  light: '/icons/lucide/sun.svg',
+  dark: '/icons/lucide/moon.svg',
+  residium: '/icons/lucide/stone.svg',
+  mana: '/icons/lucide/sparkles.svg',
 };
 
 export function elementIconPath(element: Element): string {

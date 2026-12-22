@@ -1,0 +1,88 @@
+// Superfici di vetro grainy, l'unico posto in cui si decide come sono fatte.
+// `html:root` alza la specificità quanto basta per vincere sugli stili dei componenti.
+html:root
+  :is(
+    .panel,
+    .hud,
+    .tracker,
+    .wand-panels__title,
+    .wand-panels__card,
+    .action-menu,
+    .tooltip,
+    .select-trigger,
+    .select-menu,
+    .board__collect-overlay,
+    .rulebook-dialog,
+    .profile-dialog,
+    .grimoire,
+    .pile-dialog,
+    .cast-spell-dialog,
+    .combine-dialog,
+    .create-game-dialog,
+    .join-game-dialog,
+    .emote-picker-dialog,
+    .game-log-dialog,
+    .game-settings-dialog,
+    .options-dialog,
+    .socket-dialog,
+    .redeem-dialog
+  ) {
+  background-color: var(--bg-panel);
+  background-image: var(--glass-noise);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border-radius: 3px;
+  border-color: var(--border-subtle);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+// Fregi d'angolo sulle superfici grandi. Sono sfondi (non pseudo-elementi): restano fermi anche
+// quando il pannello scorre e non toccano il posizionamento di chi li ospita.
+html:root
+  :is(
+    .panel--raised,
+    .tracker,
+    .rulebook-dialog,
+    .profile-dialog,
+    .grimoire,
+    .pile-dialog,
+    .cast-spell-dialog,
+    .combine-dialog,
+    .create-game-dialog,
+    .join-game-dialog,
+    .emote-picker-dialog,
+    .game-log-dialog,
+    .game-settings-dialog,
+    .options-dialog,
+    .socket-dialog,
+    .redeem-dialog
+  ) {
+  background-image:
+    var(--ornament-tl), var(--ornament-tr), var(--ornament-bl), var(--ornament-br),
+    var(--glass-noise);
+  background-position:
+    top left,
+    top right,
+    bottom left,
+    bottom right,
+    top left;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-origin: border-box;
+}
+
+// Il colore dell'elemento resta il bordo del cartellino bacchetta, l'oro quello del turno attivo
+html:root .wand-panels__card {
+  border-color: var(--el-color, var(--border-subtle));
+}
+
+html:root .hud--active {
+  border-color: var(--border-bright);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  // !important: deve vincere anche sul valore scritto in linea per gli sfondi chiari
+  :root {
+    --glass-tint: 1 !important;
+  }
+}

@@ -12,7 +12,7 @@
     pointer-events: none;
     // Cerchio del mana già scala con la carta (30% della larghezza); solo la cifra dentro no —
     // su carte a 160px resterebbe minuscola rispetto al cerchio col default pensato per la mano.
-    --card-mana-font-size: 1.4rem;
+    --card-mana-font-size: 1.7rem;
   }
 
   // fill-mode "both": applica il fotogramma iniziale (opacity 0, scale 1.3) per tutta la durata del
@@ -111,8 +111,8 @@
     text-align: center;
 
     &--error {
-      border-color: rgba(139, 16, 16, 0.4);
-      color: var(--accent-hover);
+      border-color: rgba(240, 112, 106, 0.4);
+      color: var(--ui-red);
     }
   }
 

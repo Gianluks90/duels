@@ -173,16 +173,16 @@
   }
 
   &__settings-icon {
-    mask: url('/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+    mask: url('/icons/lucide/settings.svg') center / contain
       no-repeat;
-    -webkit-mask: url('/icons/settings_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+    -webkit-mask: url('/icons/lucide/settings.svg') center / contain
       no-repeat;
   }
 
   &__emote-launcher-icon {
-    mask: url('/icons/chat_bubble_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+    mask: url('/icons/lucide/message-circle.svg') center / contain
       no-repeat;
-    -webkit-mask: url('/icons/chat_bubble_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center /
+    -webkit-mask: url('/icons/lucide/message-circle.svg') center /
       contain no-repeat;
   }
 
@@ -194,15 +194,15 @@
     width: 14px;
     height: 14px;
     background-color: var(--text-heading);
-    mask: url('/icons/volume_up_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+    mask: url('/icons/lucide/volume-2.svg') center / contain
       no-repeat;
-    -webkit-mask: url('/icons/volume_up_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center /
+    -webkit-mask: url('/icons/lucide/volume-2.svg') center /
       contain no-repeat;
 
     &--muted {
-      mask-image: url('/icons/volume_off_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
-      -webkit-mask-image: url('/icons/volume_off_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg');
-      background-color: #ff5a4a; // stesso rosso di __flash--damage: mute è uno stato "acceso", va notato
+      mask-image: url('/icons/lucide/volume-x.svg');
+      -webkit-mask-image: url('/icons/lucide/volume-x.svg');
+      background-color: var(--ui-red); // stesso rosso di __flash--damage: mute è uno stato "acceso", va notato
     }
   }
 
@@ -223,8 +223,8 @@
     // fumetto si allarga per contenerla invece di andare a capo.
     white-space: nowrap;
     padding: var(--sp-2) var(--sp-4);
-    background: #faf3e0;
-    color: #2b2620;
+    background: var(--ui-ink);
+    color: var(--ui-night);
     border-radius: 20px;
     // Cinzel (--font-ui, il font decorativo usato nel resto dell'interfaccia) è poco leggibile per
     // una frase intera a questa dimensione — qui serve testo scorrevole, non un'etichetta breve,
@@ -271,7 +271,7 @@
       bottom: -16px;
       width: 24px;
       height: 24px;
-      background-color: #faf3e0;
+      background-color: var(--ui-ink);
       mask: url('/icons/emote_bubble_tail.svg') left bottom / contain no-repeat;
       -webkit-mask: url('/icons/emote_bubble_tail.svg') left bottom / contain no-repeat;
     }
@@ -326,7 +326,7 @@
     font-family: var(--font-ui);
     font-size: 0.65rem;
     font-weight: 700;
-    color: var(--text-primary);
+    color: var(--ui-night);
 
     img {
       width: 100%;
@@ -364,14 +364,14 @@
     top: 0;
     bottom: 0;
     right: 0;
-    background: linear-gradient(180deg, #ff5a4a 0%, #d8281c 32%, #8b1010 68%, #5c0808 100%);
+    background: var(--ui-red);
     box-shadow:
       inset 0 2px 2px rgba(255, 255, 255, 0.4),
       inset 0 -3px 5px rgba(0, 0, 0, 0.55);
 
     // Avvelenamento (2.3.4): rosso → verde malato, un'ulteriore conferma visiva oltre ai teschi.
     &--poisoned {
-      background: linear-gradient(180deg, #b6d94f 0%, #7a9a2e 32%, #4a5c18 68%, #2e3a10 100%);
+      background: var(--ui-green);
     }
 
     // Danno subito — "lampo": un impulso bianco/dorato sopra il fill, durata allineata a
@@ -388,7 +388,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    background: linear-gradient(180deg, #eef0f2 0%, #b4bac2 40%, #6b7078 100%);
+    background: var(--ui-blue);
     box-shadow:
       inset 0 2px 2px rgba(255, 255, 255, 0.4),
       inset 0 -3px 5px rgba(0, 0, 0, 0.55);
@@ -416,13 +416,13 @@
     animation: hud-damage-number 1000ms ease-out;
 
     &--damage {
-      color: #ff5a4a;
+      color: var(--ui-red);
     }
 
     // Stesso verde malato di .hud__hp-fill--poisoned, non il verde della cura (già preso).
     &--poison {
       top: -26px;
-      color: #9ccc4f;
+      color: var(--ui-green);
     }
 
     &--heal {
@@ -447,23 +447,23 @@
     // (card.component.ts, SPECIAL_MANA_ICONS) — mask invece di <img> per poterle ricolorare con
     // currentColor (qui rosso per il danno, bianco per cura/scudo), coerenti col resto del pannello.
     &--explosion {
-      mask: url('/icons/explosion_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+      mask: url('/icons/lucide/target.svg') center / contain
         no-repeat;
-      -webkit-mask: url('/icons/explosion_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg') center /
+      -webkit-mask: url('/icons/lucide/target.svg') center /
         contain no-repeat;
     }
 
     &--heal {
-      mask: url('/icons/favorite_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+      mask: url('/icons/lucide/heart.svg') center / contain
         no-repeat;
-      -webkit-mask: url('/icons/favorite_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center /
+      -webkit-mask: url('/icons/lucide/heart.svg') center /
         contain no-repeat;
     }
 
     &--shield {
-      mask: url('/icons/shield_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+      mask: url('/icons/lucide/shield.svg') center / contain
         no-repeat;
-      -webkit-mask: url('/icons/shield_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+      -webkit-mask: url('/icons/lucide/shield.svg') center / contain
         no-repeat;
     }
 
@@ -471,9 +471,9 @@
     // hud__poison-skull-icon più sotto) — qui mascherata invece che <img>, per lo stesso motivo delle
     // altre: ricolorata di verde (hud__flash--poison) invece del suo grigio originale.
     &--poison {
-      mask: url('/icons/skull_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+      mask: url('/icons/lucide/skull.svg') center / contain
         no-repeat;
-      -webkit-mask: url('/icons/skull_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg') center / contain
+      -webkit-mask: url('/icons/lucide/skull.svg') center / contain
         no-repeat;
     }
   }
@@ -552,15 +552,15 @@
     width: 60%;
     height: 60%;
     background-color: #e3e3e3;
-    mask: url('/icons/bookmark_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+    mask: url('/icons/lucide/bookmark.svg') center / contain
       no-repeat;
-    -webkit-mask: url('/icons/bookmark_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+    -webkit-mask: url('/icons/lucide/bookmark.svg') center / contain
       no-repeat;
     transition: background-color 0.15s;
   }
 
   &__pinned-icon--available &__pinned-icon-glyph {
-    background-color: #4caf50;
+    background-color: var(--ui-green);
   }
 
   // Contenuto del tooltip ricco sul badge (nome + icona bookmark rossa, poi la formula incolonnata) —
@@ -579,9 +579,9 @@
     height: 14px;
     flex-shrink: 0;
     background-color: crimson;
-    mask: url('/icons/bookmark_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+    mask: url('/icons/lucide/bookmark.svg') center / contain
       no-repeat;
-    -webkit-mask: url('/icons/bookmark_24dp_E3E3E3_FILL1_wght400_GRAD0_opsz24.svg') center / contain
+    -webkit-mask: url('/icons/lucide/bookmark.svg') center / contain
       no-repeat;
   }
 
@@ -602,7 +602,7 @@
   }
 
   &__pin-tooltip-formula-item--available {
-    color: #4caf50;
+    color: var(--ui-green);
   }
 
   &__hp-value {
@@ -610,7 +610,7 @@
     font-size: 2.8rem;
     font-weight: 800;
     color: #fff;
-    -webkit-text-stroke: 1.5px #b4bac2; // silver, matches the shield fill
+    -webkit-text-stroke: 1.5px #b4bac2; // argento, contorno neutro sopra qualsiasi barra
     text-shadow:
       0 0 8px rgba(0, 0, 0, 0.95),
       0 2px 3px rgba(0, 0, 0, 0.85);

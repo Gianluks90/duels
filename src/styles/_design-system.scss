@@ -3,33 +3,59 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
 
+// Cifre di mana (valore e costo): font self-hosted, sottoinsieme latino.
+@font-face {
+  font-family: 'Grenze Gotisch';
+  src: url('/fonts/grenze-gotisch.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
 // ── Tokens ─────────────────────────────────────────────────────────────────────
 :root {
+  // Palette d'interfaccia: 6 colori. Gli --el-* sotto sono informazione di gioco, non decorazione.
+  --ui-night: #141110;
+  --ui-ink: #f3ede2;
+  --ui-gold: #dcc38a;
+  --ui-red: #f0706a;
+  --ui-blue: #7ab8f5;
+  --ui-green: #82cc86;
+  --ui-focus: #9fd4ff; // solo anello di focus: deve staccare da tutta la palette
+
+  // Vetro. --glass-tint sale a 0.8 sugli sfondi chiari (BackgroundService).
+  --glass-tint: 0.6;
+  --glass-noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20type%3D%27saturate%27%20values%3D%270%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%270.1%27%2F%3E%3C%2Fsvg%3E");
+  --ornament-tl: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2744%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cg%20transform%3D%27%27%20fill%3D%27none%27%20stroke%3D%27%23dcc38a%27%20stroke-width%3D%271.25%27%3E%3Cpath%20d%3D%27M1%2044V1H44%20M6%2032V6H32%20M11%2022V11H22%20M11%2016H16V11%27%2F%3E%3Cpath%20d%3D%27M6%201L11%206L6%2011L1%206Z%27%20fill%3D%27%23dcc38a%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --ornament-tr: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2744%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cg%20transform%3D%27translate(48%200)%20scale(-1%201)%27%20fill%3D%27none%27%20stroke%3D%27%23dcc38a%27%20stroke-width%3D%271.25%27%3E%3Cpath%20d%3D%27M1%2044V1H44%20M6%2032V6H32%20M11%2022V11H22%20M11%2016H16V11%27%2F%3E%3Cpath%20d%3D%27M6%201L11%206L6%2011L1%206Z%27%20fill%3D%27%23dcc38a%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --ornament-bl: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2744%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cg%20transform%3D%27translate(0%2048)%20scale(1%20-1)%27%20fill%3D%27none%27%20stroke%3D%27%23dcc38a%27%20stroke-width%3D%271.25%27%3E%3Cpath%20d%3D%27M1%2044V1H44%20M6%2032V6H32%20M11%2022V11H22%20M11%2016H16V11%27%2F%3E%3Cpath%20d%3D%27M6%201L11%206L6%2011L1%206Z%27%20fill%3D%27%23dcc38a%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --ornament-br: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2744%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cg%20transform%3D%27translate(48%2048)%20scale(-1)%27%20fill%3D%27none%27%20stroke%3D%27%23dcc38a%27%20stroke-width%3D%271.25%27%3E%3Cpath%20d%3D%27M1%2044V1H44%20M6%2032V6H32%20M11%2022V11H22%20M11%2016H16V11%27%2F%3E%3Cpath%20d%3D%27M6%201L11%206L6%2011L1%206Z%27%20fill%3D%27%23dcc38a%27%20stroke%3D%27none%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+
   // Backgrounds
-  --bg-deep: #0d0808;
-  --bg-surface: rgba(13, 8, 8, 0.85);
-  --bg-panel: rgba(22, 14, 14, 0.92);
-  --bg-panel-raised: rgba(28, 16, 16, 0.95);
+  --bg-deep: var(--ui-night);
+  --bg-surface: rgba(20, 17, 16, var(--glass-tint));
+  --bg-panel: rgba(20, 17, 16, var(--glass-tint));
+  --bg-panel-raised: rgba(20, 17, 16, var(--glass-tint));
 
   // Borders
-  --border-gold: #7a5c1e;
-  --border-bright: #c8a45a;
-  --border-subtle: rgba(122, 92, 30, 0.35);
+  --border-gold: rgba(255, 236, 200, 0.28);
+  --border-bright: var(--ui-gold);
+  --border-subtle: rgba(255, 236, 200, 0.18);
 
-  // Accent
-  --accent: #8b1010;
-  --accent-hover: #b01818;
-  --accent-active: #6a0c0c;
+  // Accent (azioni primarie, testo --ui-night sopra). Per errori e pericolo: --ui-red.
+  --accent: var(--ui-gold);
+  --accent-hover: #ead39b;
+  --accent-active: #c4a96f;
 
   // Text
-  --text-primary: #e8d5b0;
-  --text-heading: #d4a847;
-  --text-muted: #7a6545;
+  --text-primary: var(--ui-ink);
+  --text-heading: var(--ui-gold);
+  --text-muted: #ede7db;
 
   // Fonts
   --font-display: 'UnifrakturMaguntia', cursive;
   --font-ui: 'Cinzel', serif;
   --font-body: 'Lora', serif;
+  --font-digits: 'Grenze Gotisch', var(--font-ui);
 
   // Element colors
   --el-fire: #e05a1a;
@@ -82,10 +108,14 @@
   padding: 0;
 }
 
-// Browsers each draw their own default focus ring (Safari's is blue) — remove it.
-:focus,
-:focus-visible {
+// Niente anello col mouse, ma da tastiera sempre visibile (WCAG 2.4.7).
+:focus:not(:focus-visible) {
   outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
 }
 
 html,
@@ -171,6 +201,7 @@ body {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 1px solid transparent;
+  border-radius: 3px;
   cursor: pointer;
   user-select: none;
   text-decoration: none;
@@ -182,13 +213,11 @@ body {
 
   &--primary {
     background: var(--accent);
-    border-color: var(--border-gold);
-    color: var(--text-primary);
-    box-shadow: 0 2px 12px rgba(139, 16, 16, 0.35);
+    border-color: var(--accent);
+    color: var(--ui-night);
 
     &:hover:not(:disabled) {
       background: var(--accent-hover);
-      box-shadow: 0 4px 20px rgba(176, 24, 24, 0.5);
     }
     &:active:not(:disabled) {
       background: var(--accent-active);
@@ -201,18 +230,17 @@ body {
     color: var(--text-heading);
 
     &:hover:not(:disabled) {
-      background: rgba(122, 92, 30, 0.12);
+      background: rgba(220, 195, 138, 0.14);
     }
   }
 
   &--danger {
     background: transparent;
-    border-color: var(--accent);
-    color: var(--accent-hover);
+    border-color: var(--ui-red);
+    color: var(--ui-red);
 
     &:hover:not(:disabled) {
-      background: rgba(139, 16, 16, 0.15);
-      border-color: var(--accent-hover);
+      background: rgba(240, 112, 106, 0.14);
     }
   }
 
@@ -224,7 +252,7 @@ body {
 
 // ── CDK Dialog overlay ──────────────────────────────────────────────────────────
 .dialog-backdrop {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(3px);
 }
 
@@ -359,5 +387,5 @@ body {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-primary);
+  color: var(--ui-night);
 }
