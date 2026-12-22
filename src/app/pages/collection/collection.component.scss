@@ -1,7 +1,8 @@
 .collection-page {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  flex: 1;
+  min-height: 0;
 
   // Stacca il pannello dai bordi fisici dello schermo in mobile portrait — a piena larghezza
   // altrimenti ci arriva incollato (.collection sotto non ha margini orizzontali propri).

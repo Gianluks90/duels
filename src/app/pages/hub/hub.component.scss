@@ -1,0 +1,47 @@
+.hub__card-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  // Cerchio del mana già scala con la carta (30% della larghezza); solo la cifra dentro no —
+  // su carte a 160px resterebbe minuscola rispetto al cerchio col default pensato per la mano.
+  --card-mana-font-size: 1.7rem;
+}
+
+// fill-mode "both": applica il fotogramma iniziale per tutta la durata del delay. --card-transform
+// (translate/rotate per-carta, impostata dal template) resta fuori dalla keyframe e si compone con
+// lo scale animato, altrimenti la keyframe sovrascriverebbe l'intero `transform`.
+.hub__card-bg-item {
+  --card-transform: translate(-50%, -50%);
+  animation: hub-card-fade-in 500ms ease both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 1;
+    transform: var(--card-transform);
+  }
+}
+
+// La pagina attiva (host del componente instradato, fratello del router-outlet) riempie lo spazio
+// sotto l'header e sta sopra lo sfondo.
+:host ::ng-deep router-outlet + * {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// "Cadono dall'alto": scale 1.3 → 1 insieme al fade, componendo --card-transform (v. sopra).
+@keyframes hub-card-fade-in {
+  from {
+    opacity: 0;
+    transform: var(--card-transform) scale(1.3);
+  }
+  to {
+    opacity: 1;
+    transform: var(--card-transform) scale(1);
+  }
+}

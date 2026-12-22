@@ -13,9 +13,36 @@ export const routes: Routes = [
     canActivate: [loginGuard],
   },
   {
-    path: 'home',
-    loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
+    // Guscio comune (sfondo di carte + header): v. HubComponent.
+    path: '',
+    loadComponent: () => import('./pages/hub/hub.component').then((m) => m.HubComponent),
     canActivate: [authGuard],
+    children: [
+      {
+        path: 'home',
+        loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
+      },
+      {
+        path: 'collection',
+        loadComponent: () =>
+          import('./pages/collection/collection.component').then((m) => m.CollectionComponent),
+      },
+      {
+        path: 'objectives',
+        loadComponent: () =>
+          import('./pages/objectives/objectives.component').then((m) => m.ObjectivesComponent),
+      },
+      {
+        path: 'friends',
+        loadComponent: () =>
+          import('./pages/friends/friends.component').then((m) => m.FriendsComponent),
+      },
+      {
+        path: 'profile/:uid',
+        loadComponent: () =>
+          import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
+      },
+    ],
   },
   {
     path: 'setup/:gameId',
@@ -30,30 +57,6 @@ export const routes: Routes = [
   {
     path: 'result/:gameId',
     loadComponent: () => import('./pages/result/result.component').then((m) => m.ResultComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'collection',
-    loadComponent: () =>
-      import('./pages/collection/collection.component').then((m) => m.CollectionComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'objectives',
-    loadComponent: () =>
-      import('./pages/objectives/objectives.component').then((m) => m.ObjectivesComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'friends',
-    loadComponent: () =>
-      import('./pages/friends/friends.component').then((m) => m.FriendsComponent),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'profile/:uid',
-    loadComponent: () =>
-      import('./pages/profile/profile.component').then((m) => m.ProfileComponent),
     canActivate: [authGuard],
   },
   {

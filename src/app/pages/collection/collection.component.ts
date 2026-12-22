@@ -3,7 +3,6 @@ import { AuthService } from '../../services/auth.service';
 import { BackgroundService } from '../../services/background.service';
 import { TranslationService } from '../../services/translation.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import {
   CollectionTileComponent,
   type CollectionItem,
@@ -59,8 +58,7 @@ type CollectionCategory =
 @Component({
   selector: 'app-collection',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: block' },
-  imports: [TranslatePipe, AppHeaderComponent, CollectionTileComponent],
+  imports: [TranslatePipe, CollectionTileComponent],
   templateUrl: './collection.component.html',
   styleUrl: './collection.component.scss',
 })

@@ -1,7 +1,8 @@
 .friends-page {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  flex: 1;
+  min-height: 0;
 
   // Stacca il pannello dai bordi fisici dello schermo in mobile portrait — stesso schema di
   // .objectives-page/.collection-page/.profile-page.

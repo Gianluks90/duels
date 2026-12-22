@@ -3,7 +3,6 @@ import { AuthService } from '../../services/auth.service';
 import { TranslationService } from '../../services/translation.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ObjectiveCardComponent } from '../../components/objective-card/objective-card.component';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { OBJECTIVE_CATALOG } from '../../data/objectives';
 import { OBJECTIVES_TRACKING_ENABLED } from '../../environment/feature-flags';
 import { OBJECTIVE_CATEGORY_CATALOG } from '../../data/objective-categories';
@@ -18,8 +17,7 @@ import { buildObjectiveProgress, buildProgressSource } from '../../game/achievem
 @Component({
   selector: 'app-objectives',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: block' },
-  imports: [TranslatePipe, ObjectiveCardComponent, AppHeaderComponent],
+  imports: [TranslatePipe, ObjectiveCardComponent],
   templateUrl: './objectives.component.html',
   styleUrl: './objectives.component.scss',
 })

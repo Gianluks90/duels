@@ -4,7 +4,6 @@ import { AuthService } from '../../services/auth.service';
 import { FriendsService, type FriendRequest } from '../../services/friends.service';
 import { TranslationService } from '../../services/translation.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
-import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { IconButtonComponent } from '../../components/ui/icon-button/icon-button.component';
 import type { UserProfile } from '../../models/user.model';
 
@@ -27,8 +26,7 @@ interface FriendRow {
 @Component({
   selector: 'app-friends',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { style: 'display: block' },
-  imports: [TranslatePipe, AppHeaderComponent, IconButtonComponent],
+  imports: [TranslatePipe, IconButtonComponent],
   templateUrl: './friends.component.html',
   styleUrl: './friends.component.scss',
 })
